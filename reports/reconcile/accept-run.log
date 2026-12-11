@@ -1,0 +1,33 @@
+=== gostore 块级对账验收 profile=accept ===
+数据目录: /home/ys/recon-data-gostore-reconcile/accept
+报告输出: /home/ys/feedback/uidreczz28kBH0VWPyd/reports/reconcile/accept-report.json
+开始时间: 2026-12-12 06:44:27
+
+--- 场景实测 ---
+  [accept] single-block             size=128MiB blocks=512 diff=1(0MiB) wire=262878B ratio=1.00280 elapsed=16ms tp=15943MiB/s equal=true
+  [accept] scattered-8              size=128MiB blocks=512 diff=8(2MiB) wire=2100377B ratio=1.00154 elapsed=14ms tp=17358MiB/s equal=true
+  [accept] dense-64                 size=128MiB blocks=512 diff=64(16MiB) wire=16788929B ratio=1.00070 elapsed=21ms tp=11904MiB/s equal=true
+  [accept] identical                size=128MiB blocks=512 diff=0(0MiB) wire=62B ratio=0.00000 elapsed=13ms tp=18748MiB/s equal=true
+  [concurrency] sessions=12 consistent=12 mismatch=0 repairFail=0 rootMismatch=0 maxSession=36ms
+  [legacy] old 1GiB-segment retransmit=134217728B (32 segments) vs new wire=16788929B -> 8.0x
+  [memory] VmHWM=42.3MiB VmRSS=10.7MiB HeapAlloc=1.6MiB limit=64MiB enforced=true
+
+--- 验收门限 ---
+  [PASS] 只传不一致块且修复后两副本逐字节一致 | value=0.000 limit=0.000
+         差异场景 3 个；块载荷字节==不一致字节；SHA256/二次根校验一致
+  [PASS] 传输量 ≤ 不一致量的 1.2 倍 | value=1.00 x limit=1 x
+         最苛刻场景=single-block；WireBytes 含全部帧头/摘要/请求/载荷
+  [PASS] 5 分钟时限（小尺度实测吞吐外推 2×60GB） | value=10.3 s limit=300 s
+         全部场景最小实测聚合吞吐 11904.2 MiB/s（扫描口径=两端各读全量）；full profile 另有 60GB 实测门
+  [PASS] 常驻内存 ≤ 64MiB（驱动进程 VmHWM） | value=44371968 B (42.32 MiB) limit=67108864 B (64 MiB)
+         VmRSS=11259904 bytes HeapAlloc=1720800 bytes enforced=true；go test 二进制口径不适用
+  [PASS] 并发核对观测到的块数一致 | value=0.000 limit=0.000
+         12 个并发会话全部观测 TotalBlocks=512 DiffBlocks=7 DiffBytes=458752；8 个并发建库根一致
+  [PASS] 两边完全一致边界不退化（零差异/极小流量/按时完成） | value=62 B (0.00 MiB) limit=256 B (0 MiB)
+         WireBytes=62（协议快路径固定 62），ElapsedMS=13，DiffBlocks=0
+  [PASS] 旧整段方案对照：事故形态被复现且新引擎显著省流 | value=7.99 x limit=4 x
+         旧方案重传 134217728 bytes（32 个段，段粒度 4194304）；新引擎 Wire=16788929 bytes；8.0x
+
+总体结论: 全部通过 ✅（耗时 1523ms）
+
+JSON 报告已写入: /home/ys/feedback/uidreczz28kBH0VWPyd/reports/reconcile/accept-report.json

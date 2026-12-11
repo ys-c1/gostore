@@ -1,0 +1,31 @@
+=== gostore 块级对账验收 profile=full ===
+数据目录: /home/ys/recon-data-gostore-reconcile
+报告输出: /home/ys/feedback/uidreczz28kBH0VWPyd/reports/reconcile/full-report.json
+开始时间: 2026-12-12 06:45:08
+
+--- 场景实测 ---
+  [full] incident-diff            size=61440MiB blocks=61440 diff=60(60MiB) wire=62982493B ratio=1.00108 elapsed=25568ms tp=4806MiB/s equal=true
+  [full] identical-after-repair   size=61440MiB blocks=61440 diff=0(0MiB) wire=62B ratio=0.00000 elapsed=25976ms tp=4730MiB/s equal=true
+  [concurrency] sessions=12 consistent=12 mismatch=0 repairFail=0 rootMismatch=0 maxSession=31ms
+  [legacy] old 1GiB-segment retransmit=64424509440B (60 segments) vs new wire=62982493B -> 1022.9x
+  [memory] VmHWM=47.2MiB VmRSS=12.0MiB HeapAlloc=3.0MiB limit=64MiB enforced=true
+
+--- 验收门限 ---
+  [PASS] 只传不一致块且修复后两副本逐字节一致 | value=0.000 limit=0.000
+         差异场景 1 个；块载荷字节==不一致字节；SHA256/二次根校验一致
+  [PASS] 传输量 ≤ 不一致量的 1.2 倍 | value=1.00 x limit=1 x
+         最苛刻场景=incident-diff；WireBytes 含全部帧头/摘要/请求/载荷
+  [PASS] 一次核对 ≤ 5 分钟（60GB 实测） | value=26.0 s limit=300 s
+         取 diff 与 identical 两次 60GB 核对的最大墙钟（含两端全量扫描建库）
+  [PASS] 常驻内存 ≤ 64MiB（驱动进程 VmHWM） | value=49496064 B (47.20 MiB) limit=67108864 B (64 MiB)
+         VmRSS=12623872 bytes HeapAlloc=3158712 bytes enforced=true；go test 二进制口径不适用
+  [PASS] 并发核对观测到的块数一致 | value=0.000 limit=0.000
+         12 个并发会话全部观测 TotalBlocks=512 DiffBlocks=7 DiffBytes=458752；8 个并发建库根一致
+  [PASS] 两边完全一致边界不退化（零差异/极小流量/按时完成） | value=62 B (0.00 MiB) limit=256 B (0 MiB)
+         WireBytes=62（协议快路径固定 62），ElapsedMS=25976，DiffBlocks=0
+  [PASS] 旧整段方案对照：事故形态被复现且新引擎显著省流 | value=1022.90 x limit=100 x
+         旧方案重传 64424509440 bytes（60 个段，段粒度 1073741824）；新引擎 Wire=62982493 bytes；1022.9x
+
+总体结论: 全部通过 ✅（耗时 85760ms）
+
+JSON 报告已写入: /home/ys/feedback/uidreczz28kBH0VWPyd/reports/reconcile/full-report.json

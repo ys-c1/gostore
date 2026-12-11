@@ -9,8 +9,11 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: gostore demo")
+		fmt.Fprintln(os.Stderr, "usage: gostore [demo|transfer]")
 		os.Exit(2)
+	}
+	if os.Args[1] == "transfer" {
+		os.Exit(runTransferDemo())
 	}
 	fmt.Println("quorum5", quorum.Quorum(5))
 	fmt.Println("valid", quorum.Valid(quorum.Config{Nodes: 5, W: 3, R: 3}))

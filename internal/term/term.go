@@ -3,7 +3,7 @@ package term
 
 // State 是任期状态。
 type State struct {
-	Term    int
+	Term     int
 	VotedFor int
 }
 

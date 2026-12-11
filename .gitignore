@@ -1,0 +1,8 @@
+# 本地构建产物与临时文件
+/artifacts/verify/
+/bin/
+*.test
+*.out
+
+# Go 覆盖率/竞态临时输出
+/race-*.log

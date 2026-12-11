@@ -3,10 +3,10 @@ package conflict
 
 // Version 是带版本的值。
 type Version struct {
-	Key    string
-	Value  string
-	Clock  int
-	Node   int
+	Key   string
+	Value string
+	Clock int
+	Node  int
 }
 
 // Resolve 返回胜出的版本：时钟大者胜，相同则节点号小者胜。

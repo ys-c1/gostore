@@ -26,4 +26,3 @@ func Moved(key string, before, after int) bool {
 	}
 	return Owner(key, before) != Owner(key, after)
 }
-

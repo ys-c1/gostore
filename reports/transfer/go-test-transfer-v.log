@@ -1,0 +1,28 @@
+=== RUN   TestLegacyIncidentReproducesReportedNumbers
+    acceptance_test.go:60: 对照复现：转移@30000ms 仅超时完成（Acked=false）；旧领导写=300 新领导写=300；同任期双领导双写=600 条
+--- PASS: TestLegacyIncidentReproducesReportedNumbers (0.00s)
+=== RUN   TestFixedIncidentMeetsAllGates
+    acceptance_test.go:122: 修复达标：转移实测 9.221ms（门限 2000ms，逻辑时序 9ms）；600 请求客户端失败=0，内部领导拒绝吸收=302；双写=0；台账接受=600；旧波终态分布=map[1:5 2:295]（term1旧领导直接服务=5）；新波终态分布=map[2:300]；日志 unique=600 dup=0
+--- PASS: TestFixedIncidentMeetsAllGates (0.67s)
+=== RUN   TestConcurrentTransfersTermConsistent
+    acceptance_test.go:136: 并发转移：calls=32 completed=16 selfRej=13 unknown=3 unexpected=0；观测者=8 samples=156876 mismatch=0 pairNotInChain=0 finalMatch=true；写=1200 clientFail=0 absorbedRejects=49 served=1200；链长=17 chainOK=true converged=true；maxTransfer=68.364ms deadlineOK=true
+--- PASS: TestConcurrentTransfersTermConsistent (0.07s)
+=== RUN   TestTargetSelfBoundaryNoRegression
+    acceptance_test.go:213: 自身边界达标：直接调用 963ns 命中哨兵；64 并发全部拒绝；链保持 term=1 leader=1；原领导写正常
+--- PASS: TestTargetSelfBoundaryNoRegression (0.00s)
+=== RUN   TestVirtualClockHandshakeTimeline
+--- PASS: TestVirtualClockHandshakeTimeline (0.00s)
+=== RUN   TestUnknownTargetRejected
+--- PASS: TestUnknownTargetRejected (0.00s)
+=== RUN   TestDecisionLatencySampled
+    acceptance_test.go:285: CanTransfer 采样 samples=50000 p50=18ns p99=19ns max=36573ns mean=19.8ns
+--- PASS: TestDecisionLatencySampled (0.00s)
+=== RUN   TestResidentMemoryUnder16MB
+    acceptance_test.go:312: 常驻内存 RSS=10.80MiB VmHWM=12.09MiB（上限 16MiB）
+--- PASS: TestResidentMemoryUnder16MB (0.73s)
+=== RUN   TestProcessMemoryReaderWorks
+--- PASS: TestProcessMemoryReaderWorks (0.00s)
+=== RUN   TestTransfer
+--- PASS: TestTransfer (0.00s)
+PASS
+ok  	gostore/internal/transfer	1.475s

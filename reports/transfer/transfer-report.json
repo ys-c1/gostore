@@ -1,0 +1,1608 @@
+{
+  "uid": "reczz28kBH0VXyil",
+  "generatedAt": "2026-12-12T06:36:53+08:00",
+  "pass": true,
+  "checks": [
+    {
+      "id": "legacy_incident_reproduced",
+      "name": "事故对照复现：旧转移 30s 超时无确认、旧/新领导各写 300、同任期双写 600",
+      "pass": true,
+      "value": {
+        "acked": false,
+        "completedAtMs": 30000,
+        "completedByTimeout": true,
+        "dualConflictingTerms": 1,
+        "dualViolationWrites": 600,
+        "newWrites": 300,
+        "oldWrites": 300
+      },
+      "limit": {
+        "dualViolationWrites": 600,
+        "perSideWrites": 300,
+        "timeoutMs": 30000
+      },
+      "detail": "旧模型 t=29999ms 仍未完成（t=29999 谓词=false），@30000ms 仅靠超时判完成且 Acked=false；旧领导写=300、目标自封领导后写=300；term=1 两个接受节点，双写=600 条"
+    },
+    {
+      "id": "transfer_within_2s",
+      "name": "修复后领导转移在 2 秒内完成（真实 goroutine 墙钟）",
+      "pass": true,
+      "value": {
+        "elapsedMs": 9.452609,
+        "elapsedNs": 9452609,
+        "logicalElapsedMs": 10,
+        "newTerm": 2,
+        "to": 2
+      },
+      "limit": 2000,
+      "detail": "单次 1→2 四步握手实测 9.453ms（门限 2000ms，余量约 212 倍）；逻辑时序 10ms（每消息步 2ms×4）；错误=\"\""
+    },
+    {
+      "id": "dual_write_zero",
+      "name": "300+300 对抗负载下双写为 0（任期-领导台账独立归因）",
+      "pass": true,
+      "value": {
+        "acceptedWrites": 600,
+        "conflictingTerms": 0,
+        "termLeaders": {
+          "1": {
+            "1": 5
+          },
+          "2": {
+            "2": 595
+          }
+        },
+        "violationWrites": 0
+      },
+      "limit": 0,
+      "detail": "台账接受 600 条（=600 个唯一请求，拒绝尝试不落账）；冲突任期=0、双写条数=0；旧波 300 条中 5 条在 fence 前由旧领导 term=1 服务，其余被 fence 后透明换路"
+    },
+    {
+      "id": "zero_request_failures",
+      "name": "转移期间 600 个请求客户端可见失败为 0（领导拒绝被透明重试吸收）",
+      "pass": true,
+      "value": {
+        "absorbedAttempts": 302,
+        "clientFailures": 0,
+        "newWaveAttempts": 307,
+        "newWaveFailures": 0,
+        "oldWaveAttempts": 595,
+        "oldWaveFailures": 0,
+        "requests": 600,
+        "succeeded": 600
+      },
+      "limit": 0,
+      "detail": "旧端点波：300 请求全部成功，内部尝试 595 次、吸收领导拒绝 295 次，终态分布 map[1:5 2:295]；新端点波：300 请求全部成功，吸收拒绝 7 次，终态分布 map[2:300]；客户端失败合计=0"
+    },
+    {
+      "id": "records_intact_after_transfer",
+      "name": "转移后 600 条记录在两节点日志完整、无重复、集合一致",
+      "pass": true,
+      "value": {
+        "duplicateLogEntries": 0,
+        "expectedRecords": 600,
+        "logLengthsEqual": true,
+        "logRequestIdSetsEqual": true,
+        "nodeStates": {
+          "1": {
+            "id": 1,
+            "term": 2,
+            "role": 0,
+            "leader": 2,
+            "fenced": true,
+            "logLength": 600,
+            "appliedCount": 600,
+            "servedWrites": 5,
+            "rejected": 295
+          },
+          "2": {
+            "id": 2,
+            "term": 2,
+            "role": 1,
+            "leader": 2,
+            "fenced": false,
+            "logLength": 600,
+            "appliedCount": 600,
+            "servedWrites": 595,
+            "rejected": 7
+          }
+        },
+        "uniqueRequestIds": 600
+      },
+      "limit": "600 unique / 0 duplicate / logs equal",
+      "detail": "唯一 RequestID=600（期望 600），重复日志条目=0，两节点日志长度一致=true、RequestID 集合一致=true；最终任期链=t1:leader1(initial) -\u003e t2:leader2(transfer)"
+    },
+    {
+      "id": "concurrent_terms_consistent",
+      "name": "并发转移下任期一致：链连续唯一、观测无冲突、终态收敛、零失败",
+      "pass": true,
+      "value": {
+        "chainConsistent": true,
+        "chainLength": 17,
+        "clientFailures": 0,
+        "completedHandoffs": 16,
+        "dualAcceptedWrites": 1200,
+        "dualClean": true,
+        "dualViolationWrites": 0,
+        "maxTransferElapsedMs": 67.285331,
+        "nodesConverged": true,
+        "observedPairs": [
+          "10:2",
+          "11:1",
+          "12:2",
+          "13:1",
+          "14:2",
+          "15:1",
+          "16:2",
+          "17:1",
+          "1:1",
+          "2:2",
+          "3:1",
+          "4:2",
+          "5:1",
+          "6:2",
+          "7:1",
+          "8:2",
+          "9:1"
+        ],
+        "observerFinalMatch": true,
+        "observerMismatches": 0,
+        "observerSamples": 150857,
+        "observers": 8,
+        "pairNotInChain": 0,
+        "selfRejected": 13,
+        "transferCalls": 32,
+        "unexpectedErrors": 0,
+        "unknownNodeCalls": 3
+      },
+      "limit": {
+        "clientFailures": 0,
+        "dualWrites": 0,
+        "maxTransferMs": 2000,
+        "termConflicts": 0
+      },
+      "detail": "32 个并发转移协程：成功换手=16、自身边界拒绝=13、非法目标=3、非预期错误=0；8 个观测者采样 150857 次，任期倒退/链外配对=0/0，终态快照全部一致=true；链长=17 连续唯一=true，节点收敛=true；台账双写=0（接受 1200 条）；1200 写客户端失败=0；最慢调用（含排队）=67.29ms"
+    },
+    {
+      "id": "target_self_boundary",
+      "name": "目标即自身边界不退化：立即拒绝、不等待 30s、任期不变、原领导可写",
+      "pass": true,
+      "value": {
+        "directElapsedNs": 686,
+        "directSentinel": true,
+        "directError": "transfer: 转移目标就是当前领导自身: leader=1 target=1",
+        "stressCalls": 64,
+        "stressSentinel": 64,
+        "stressOtherErrors": 0,
+        "fastWithinDeadline": true,
+        "chainLen": 1,
+        "head": {
+          "term": 1,
+          "leader": 1,
+          "atMs": 1797028614425,
+          "kind": "initial"
+        },
+        "leaderWriteOk": true,
+        "leaderWriteTerm": 1,
+        "predicateSelfFalse": true,
+        "validateSentinel": true
+      },
+      "limit": "ErrTargetIsSelf immediately / chain unchanged",
+      "detail": "骨架谓词 CanTransfer(1,1)=false（边界口径要求 false；PredicateSelfFalse=true）；直接 Transfer(1) 命中哨兵=true，耗时 686ns（0.001ms）；64 个并发自身调用哨兵命中=64、其他错误=0；链保持 term=1 leader=1；边界后 node1 写成功=true（term=1）"
+    },
+    {
+      "id": "decision_latency_sanity",
+      "name": "CanTransfer 边界判定为纳秒级纯内存操作",
+      "pass": true,
+      "value": {
+        "maxNs": 154582,
+        "meanNs": 22.14974,
+        "p50Ns": 18,
+        "p99Ns": 19,
+        "samples": 50000
+      },
+      "limit": "p99 \u003c 1,000,000ns",
+      "detail": "CanTransfer 采样 50000 次：p50=18ns p99=19ns max=154582ns mean=22.1ns"
+    },
+    {
+      "id": "resident_memory_16mb",
+      "name": "验收驱动进程峰值常驻内存 VmHWM ≤ 16MiB",
+      "pass": true,
+      "value": 10817536,
+      "limit": 16777216,
+      "detail": "跑完事故+并发+边界全部演练后：VmRSS=10.30MiB VmHWM=10.32MiB（上限 16MiB）HeapAlloc=0.46MiB HeapSys=11.28MiB"
+    }
+  ],
+  "legacy": {
+    "timeoutMs": 30000,
+    "probeBeforeTimeoutMs": 29999,
+    "incompleteBeforeTimeout": true,
+    "initiatedAtMs": 0,
+    "targetPromotedAtMs": 0,
+    "acked": false,
+    "completedAtMs": 30000,
+    "completedByTimeout": true,
+    "oldWrites": 300,
+    "newWrites": 300,
+    "totalWrites": 600,
+    "dualConflictingTerms": 1,
+    "dualViolationWrites": 600,
+    "termAcceptors": {
+      "1": [
+        1,
+        2
+      ]
+    },
+    "oldAcceptedAtTerm": {
+      "1": 300
+    },
+    "newAcceptedAtTerm": {
+      "1": 300
+    }
+  },
+  "incident": {
+    "transfer": {
+      "transferId": 1,
+      "from": 1,
+      "to": 2,
+      "oldTerm": 1,
+      "newTerm": 2,
+      "startedAtMs": 1797028613694,
+      "catchUpAtMs": 1797028613697,
+      "fencedAtMs": 1797028613699,
+      "promotedAtMs": 1797028613701,
+      "completedAtMs": 1797028613704,
+      "logicalElapsedMs": 10,
+      "catchUpEntries": 0,
+      "status": "completed"
+    },
+    "transferElapsedNs": 9452609,
+    "transferElapsedMs": 9.452609,
+    "withinDeadline": true,
+    "deadlineMs": 2000,
+    "oldWave": {
+      "name": "old-endpoint",
+      "pinnedNode": 1,
+      "requests": 300,
+      "succeeded": 300,
+      "clientFailures": 0,
+      "attempts": 595,
+      "rejectionsAbsorbed": 295,
+      "servedOnPinned": 5,
+      "servedOnOldAtTerm1": 5,
+      "finalNodeCounts": {
+        "1": 5,
+        "2": 295
+      },
+      "elapsedNs": 663162012,
+      "pacingMs": 1
+    },
+    "newWave": {
+      "name": "new-endpoint",
+      "pinnedNode": 2,
+      "requests": 300,
+      "succeeded": 300,
+      "clientFailures": 0,
+      "attempts": 307,
+      "rejectionsAbsorbed": 7,
+      "servedOnPinned": 300,
+      "servedOnOldAtTerm1": 0,
+      "finalNodeCounts": {
+        "2": 300
+      },
+      "elapsedNs": 343544443,
+      "pacingMs": 1
+    },
+    "totalRequests": 600,
+    "totalSucceeded": 600,
+    "clientFailures": 0,
+    "absorbedAttempts": 302,
+    "dual": {
+      "acceptedWrites": 600,
+      "termLeaders": {
+        "1": {
+          "1": 5
+        },
+        "2": {
+          "2": 595
+        }
+      },
+      "conflictingTerms": 0,
+      "violationWrites": 0,
+      "violations": null,
+      "clean": true
+    },
+    "chain": [
+      {
+        "term": 1,
+        "leader": 1,
+        "atMs": 1797028613694,
+        "kind": "initial"
+      },
+      {
+        "term": 2,
+        "leader": 2,
+        "atMs": 1797028613701,
+        "kind": "transfer",
+        "transferId": 1
+      }
+    ],
+    "nodeStates": {
+      "1": {
+        "id": 1,
+        "term": 2,
+        "role": 0,
+        "leader": 2,
+        "fenced": true,
+        "logLength": 600,
+        "appliedCount": 600,
+        "servedWrites": 5,
+        "rejected": 295
+      },
+      "2": {
+        "id": 2,
+        "term": 2,
+        "role": 1,
+        "leader": 2,
+        "fenced": false,
+        "logLength": 600,
+        "appliedCount": 600,
+        "servedWrites": 595,
+        "rejected": 7
+      }
+    },
+    "expectedRecords": 600,
+    "uniqueRequestIds": 600,
+    "duplicateLogEntries": 0,
+    "logLengthsEqual": true,
+    "logRequestIdSetsEqual": true,
+    "recordsIntact": true,
+    "dualClean": true,
+    "allSucceeded": true
+  },
+  "boundary": {
+    "directElapsedNs": 686,
+    "directSentinel": true,
+    "directError": "transfer: 转移目标就是当前领导自身: leader=1 target=1",
+    "stressCalls": 64,
+    "stressSentinel": 64,
+    "stressOtherErrors": 0,
+    "fastWithinDeadline": true,
+    "chainLen": 1,
+    "head": {
+      "term": 1,
+      "leader": 1,
+      "atMs": 1797028614425,
+      "kind": "initial"
+    },
+    "leaderWriteOk": true,
+    "leaderWriteTerm": 1,
+    "predicateSelfFalse": true,
+    "validateSentinel": true
+  },
+  "concurrent": {
+    "transferGoroutines": 32,
+    "observers": 8,
+    "writerWorkers": 12,
+    "writesPerWorker": 100,
+    "totalWrites": 1200,
+    "transferCalls": 32,
+    "completedHandoffs": 16,
+    "selfRejected": 13,
+    "unknownNodeCalls": 3,
+    "unexpectedErrors": 0,
+    "returnedTermBad": 0,
+    "clientFailures": 0,
+    "absorbedRejects": 59,
+    "totalServed": 1200,
+    "observerSamples": 150857,
+    "observerMismatches": 0,
+    "observedPairs": [
+      "10:2",
+      "11:1",
+      "12:2",
+      "13:1",
+      "14:2",
+      "15:1",
+      "16:2",
+      "17:1",
+      "1:1",
+      "2:2",
+      "3:1",
+      "4:2",
+      "5:1",
+      "6:2",
+      "7:1",
+      "8:2",
+      "9:1"
+    ],
+    "pairNotInChain": 0,
+    "observerFinalMatch": true,
+    "finalSnaps": [
+      {
+        "chain": [
+          {
+            "term": 1,
+            "leader": 1,
+            "atMs": 1797028614358,
+            "kind": "initial"
+          },
+          {
+            "term": 2,
+            "leader": 2,
+            "atMs": 1797028614361,
+            "kind": "transfer",
+            "transferId": 1
+          },
+          {
+            "term": 3,
+            "leader": 1,
+            "atMs": 1797028614365,
+            "kind": "transfer",
+            "transferId": 2
+          },
+          {
+            "term": 4,
+            "leader": 2,
+            "atMs": 1797028614369,
+            "kind": "transfer",
+            "transferId": 3
+          },
+          {
+            "term": 5,
+            "leader": 1,
+            "atMs": 1797028614373,
+            "kind": "transfer",
+            "transferId": 4
+          },
+          {
+            "term": 6,
+            "leader": 2,
+            "atMs": 1797028614378,
+            "kind": "transfer",
+            "transferId": 5
+          },
+          {
+            "term": 7,
+            "leader": 1,
+            "atMs": 1797028614382,
+            "kind": "transfer",
+            "transferId": 6
+          },
+          {
+            "term": 8,
+            "leader": 2,
+            "atMs": 1797028614386,
+            "kind": "transfer",
+            "transferId": 7
+          },
+          {
+            "term": 9,
+            "leader": 1,
+            "atMs": 1797028614390,
+            "kind": "transfer",
+            "transferId": 8
+          },
+          {
+            "term": 10,
+            "leader": 2,
+            "atMs": 1797028614394,
+            "kind": "transfer",
+            "transferId": 9
+          },
+          {
+            "term": 11,
+            "leader": 1,
+            "atMs": 1797028614399,
+            "kind": "transfer",
+            "transferId": 10
+          },
+          {
+            "term": 12,
+            "leader": 2,
+            "atMs": 1797028614403,
+            "kind": "transfer",
+            "transferId": 11
+          },
+          {
+            "term": 13,
+            "leader": 1,
+            "atMs": 1797028614407,
+            "kind": "transfer",
+            "transferId": 12
+          },
+          {
+            "term": 14,
+            "leader": 2,
+            "atMs": 1797028614411,
+            "kind": "transfer",
+            "transferId": 13
+          },
+          {
+            "term": 15,
+            "leader": 1,
+            "atMs": 1797028614416,
+            "kind": "transfer",
+            "transferId": 14
+          },
+          {
+            "term": 16,
+            "leader": 2,
+            "atMs": 1797028614420,
+            "kind": "transfer",
+            "transferId": 15
+          },
+          {
+            "term": 17,
+            "leader": 1,
+            "atMs": 1797028614424,
+            "kind": "transfer",
+            "transferId": 16
+          }
+        ],
+        "term": 17,
+        "leader": 1
+      },
+      {
+        "chain": [
+          {
+            "term": 1,
+            "leader": 1,
+            "atMs": 1797028614358,
+            "kind": "initial"
+          },
+          {
+            "term": 2,
+            "leader": 2,
+            "atMs": 1797028614361,
+            "kind": "transfer",
+            "transferId": 1
+          },
+          {
+            "term": 3,
+            "leader": 1,
+            "atMs": 1797028614365,
+            "kind": "transfer",
+            "transferId": 2
+          },
+          {
+            "term": 4,
+            "leader": 2,
+            "atMs": 1797028614369,
+            "kind": "transfer",
+            "transferId": 3
+          },
+          {
+            "term": 5,
+            "leader": 1,
+            "atMs": 1797028614373,
+            "kind": "transfer",
+            "transferId": 4
+          },
+          {
+            "term": 6,
+            "leader": 2,
+            "atMs": 1797028614378,
+            "kind": "transfer",
+            "transferId": 5
+          },
+          {
+            "term": 7,
+            "leader": 1,
+            "atMs": 1797028614382,
+            "kind": "transfer",
+            "transferId": 6
+          },
+          {
+            "term": 8,
+            "leader": 2,
+            "atMs": 1797028614386,
+            "kind": "transfer",
+            "transferId": 7
+          },
+          {
+            "term": 9,
+            "leader": 1,
+            "atMs": 1797028614390,
+            "kind": "transfer",
+            "transferId": 8
+          },
+          {
+            "term": 10,
+            "leader": 2,
+            "atMs": 1797028614394,
+            "kind": "transfer",
+            "transferId": 9
+          },
+          {
+            "term": 11,
+            "leader": 1,
+            "atMs": 1797028614399,
+            "kind": "transfer",
+            "transferId": 10
+          },
+          {
+            "term": 12,
+            "leader": 2,
+            "atMs": 1797028614403,
+            "kind": "transfer",
+            "transferId": 11
+          },
+          {
+            "term": 13,
+            "leader": 1,
+            "atMs": 1797028614407,
+            "kind": "transfer",
+            "transferId": 12
+          },
+          {
+            "term": 14,
+            "leader": 2,
+            "atMs": 1797028614411,
+            "kind": "transfer",
+            "transferId": 13
+          },
+          {
+            "term": 15,
+            "leader": 1,
+            "atMs": 1797028614416,
+            "kind": "transfer",
+            "transferId": 14
+          },
+          {
+            "term": 16,
+            "leader": 2,
+            "atMs": 1797028614420,
+            "kind": "transfer",
+            "transferId": 15
+          },
+          {
+            "term": 17,
+            "leader": 1,
+            "atMs": 1797028614424,
+            "kind": "transfer",
+            "transferId": 16
+          }
+        ],
+        "term": 17,
+        "leader": 1
+      },
+      {
+        "chain": [
+          {
+            "term": 1,
+            "leader": 1,
+            "atMs": 1797028614358,
+            "kind": "initial"
+          },
+          {
+            "term": 2,
+            "leader": 2,
+            "atMs": 1797028614361,
+            "kind": "transfer",
+            "transferId": 1
+          },
+          {
+            "term": 3,
+            "leader": 1,
+            "atMs": 1797028614365,
+            "kind": "transfer",
+            "transferId": 2
+          },
+          {
+            "term": 4,
+            "leader": 2,
+            "atMs": 1797028614369,
+            "kind": "transfer",
+            "transferId": 3
+          },
+          {
+            "term": 5,
+            "leader": 1,
+            "atMs": 1797028614373,
+            "kind": "transfer",
+            "transferId": 4
+          },
+          {
+            "term": 6,
+            "leader": 2,
+            "atMs": 1797028614378,
+            "kind": "transfer",
+            "transferId": 5
+          },
+          {
+            "term": 7,
+            "leader": 1,
+            "atMs": 1797028614382,
+            "kind": "transfer",
+            "transferId": 6
+          },
+          {
+            "term": 8,
+            "leader": 2,
+            "atMs": 1797028614386,
+            "kind": "transfer",
+            "transferId": 7
+          },
+          {
+            "term": 9,
+            "leader": 1,
+            "atMs": 1797028614390,
+            "kind": "transfer",
+            "transferId": 8
+          },
+          {
+            "term": 10,
+            "leader": 2,
+            "atMs": 1797028614394,
+            "kind": "transfer",
+            "transferId": 9
+          },
+          {
+            "term": 11,
+            "leader": 1,
+            "atMs": 1797028614399,
+            "kind": "transfer",
+            "transferId": 10
+          },
+          {
+            "term": 12,
+            "leader": 2,
+            "atMs": 1797028614403,
+            "kind": "transfer",
+            "transferId": 11
+          },
+          {
+            "term": 13,
+            "leader": 1,
+            "atMs": 1797028614407,
+            "kind": "transfer",
+            "transferId": 12
+          },
+          {
+            "term": 14,
+            "leader": 2,
+            "atMs": 1797028614411,
+            "kind": "transfer",
+            "transferId": 13
+          },
+          {
+            "term": 15,
+            "leader": 1,
+            "atMs": 1797028614416,
+            "kind": "transfer",
+            "transferId": 14
+          },
+          {
+            "term": 16,
+            "leader": 2,
+            "atMs": 1797028614420,
+            "kind": "transfer",
+            "transferId": 15
+          },
+          {
+            "term": 17,
+            "leader": 1,
+            "atMs": 1797028614424,
+            "kind": "transfer",
+            "transferId": 16
+          }
+        ],
+        "term": 17,
+        "leader": 1
+      },
+      {
+        "chain": [
+          {
+            "term": 1,
+            "leader": 1,
+            "atMs": 1797028614358,
+            "kind": "initial"
+          },
+          {
+            "term": 2,
+            "leader": 2,
+            "atMs": 1797028614361,
+            "kind": "transfer",
+            "transferId": 1
+          },
+          {
+            "term": 3,
+            "leader": 1,
+            "atMs": 1797028614365,
+            "kind": "transfer",
+            "transferId": 2
+          },
+          {
+            "term": 4,
+            "leader": 2,
+            "atMs": 1797028614369,
+            "kind": "transfer",
+            "transferId": 3
+          },
+          {
+            "term": 5,
+            "leader": 1,
+            "atMs": 1797028614373,
+            "kind": "transfer",
+            "transferId": 4
+          },
+          {
+            "term": 6,
+            "leader": 2,
+            "atMs": 1797028614378,
+            "kind": "transfer",
+            "transferId": 5
+          },
+          {
+            "term": 7,
+            "leader": 1,
+            "atMs": 1797028614382,
+            "kind": "transfer",
+            "transferId": 6
+          },
+          {
+            "term": 8,
+            "leader": 2,
+            "atMs": 1797028614386,
+            "kind": "transfer",
+            "transferId": 7
+          },
+          {
+            "term": 9,
+            "leader": 1,
+            "atMs": 1797028614390,
+            "kind": "transfer",
+            "transferId": 8
+          },
+          {
+            "term": 10,
+            "leader": 2,
+            "atMs": 1797028614394,
+            "kind": "transfer",
+            "transferId": 9
+          },
+          {
+            "term": 11,
+            "leader": 1,
+            "atMs": 1797028614399,
+            "kind": "transfer",
+            "transferId": 10
+          },
+          {
+            "term": 12,
+            "leader": 2,
+            "atMs": 1797028614403,
+            "kind": "transfer",
+            "transferId": 11
+          },
+          {
+            "term": 13,
+            "leader": 1,
+            "atMs": 1797028614407,
+            "kind": "transfer",
+            "transferId": 12
+          },
+          {
+            "term": 14,
+            "leader": 2,
+            "atMs": 1797028614411,
+            "kind": "transfer",
+            "transferId": 13
+          },
+          {
+            "term": 15,
+            "leader": 1,
+            "atMs": 1797028614416,
+            "kind": "transfer",
+            "transferId": 14
+          },
+          {
+            "term": 16,
+            "leader": 2,
+            "atMs": 1797028614420,
+            "kind": "transfer",
+            "transferId": 15
+          },
+          {
+            "term": 17,
+            "leader": 1,
+            "atMs": 1797028614424,
+            "kind": "transfer",
+            "transferId": 16
+          }
+        ],
+        "term": 17,
+        "leader": 1
+      },
+      {
+        "chain": [
+          {
+            "term": 1,
+            "leader": 1,
+            "atMs": 1797028614358,
+            "kind": "initial"
+          },
+          {
+            "term": 2,
+            "leader": 2,
+            "atMs": 1797028614361,
+            "kind": "transfer",
+            "transferId": 1
+          },
+          {
+            "term": 3,
+            "leader": 1,
+            "atMs": 1797028614365,
+            "kind": "transfer",
+            "transferId": 2
+          },
+          {
+            "term": 4,
+            "leader": 2,
+            "atMs": 1797028614369,
+            "kind": "transfer",
+            "transferId": 3
+          },
+          {
+            "term": 5,
+            "leader": 1,
+            "atMs": 1797028614373,
+            "kind": "transfer",
+            "transferId": 4
+          },
+          {
+            "term": 6,
+            "leader": 2,
+            "atMs": 1797028614378,
+            "kind": "transfer",
+            "transferId": 5
+          },
+          {
+            "term": 7,
+            "leader": 1,
+            "atMs": 1797028614382,
+            "kind": "transfer",
+            "transferId": 6
+          },
+          {
+            "term": 8,
+            "leader": 2,
+            "atMs": 1797028614386,
+            "kind": "transfer",
+            "transferId": 7
+          },
+          {
+            "term": 9,
+            "leader": 1,
+            "atMs": 1797028614390,
+            "kind": "transfer",
+            "transferId": 8
+          },
+          {
+            "term": 10,
+            "leader": 2,
+            "atMs": 1797028614394,
+            "kind": "transfer",
+            "transferId": 9
+          },
+          {
+            "term": 11,
+            "leader": 1,
+            "atMs": 1797028614399,
+            "kind": "transfer",
+            "transferId": 10
+          },
+          {
+            "term": 12,
+            "leader": 2,
+            "atMs": 1797028614403,
+            "kind": "transfer",
+            "transferId": 11
+          },
+          {
+            "term": 13,
+            "leader": 1,
+            "atMs": 1797028614407,
+            "kind": "transfer",
+            "transferId": 12
+          },
+          {
+            "term": 14,
+            "leader": 2,
+            "atMs": 1797028614411,
+            "kind": "transfer",
+            "transferId": 13
+          },
+          {
+            "term": 15,
+            "leader": 1,
+            "atMs": 1797028614416,
+            "kind": "transfer",
+            "transferId": 14
+          },
+          {
+            "term": 16,
+            "leader": 2,
+            "atMs": 1797028614420,
+            "kind": "transfer",
+            "transferId": 15
+          },
+          {
+            "term": 17,
+            "leader": 1,
+            "atMs": 1797028614424,
+            "kind": "transfer",
+            "transferId": 16
+          }
+        ],
+        "term": 17,
+        "leader": 1
+      },
+      {
+        "chain": [
+          {
+            "term": 1,
+            "leader": 1,
+            "atMs": 1797028614358,
+            "kind": "initial"
+          },
+          {
+            "term": 2,
+            "leader": 2,
+            "atMs": 1797028614361,
+            "kind": "transfer",
+            "transferId": 1
+          },
+          {
+            "term": 3,
+            "leader": 1,
+            "atMs": 1797028614365,
+            "kind": "transfer",
+            "transferId": 2
+          },
+          {
+            "term": 4,
+            "leader": 2,
+            "atMs": 1797028614369,
+            "kind": "transfer",
+            "transferId": 3
+          },
+          {
+            "term": 5,
+            "leader": 1,
+            "atMs": 1797028614373,
+            "kind": "transfer",
+            "transferId": 4
+          },
+          {
+            "term": 6,
+            "leader": 2,
+            "atMs": 1797028614378,
+            "kind": "transfer",
+            "transferId": 5
+          },
+          {
+            "term": 7,
+            "leader": 1,
+            "atMs": 1797028614382,
+            "kind": "transfer",
+            "transferId": 6
+          },
+          {
+            "term": 8,
+            "leader": 2,
+            "atMs": 1797028614386,
+            "kind": "transfer",
+            "transferId": 7
+          },
+          {
+            "term": 9,
+            "leader": 1,
+            "atMs": 1797028614390,
+            "kind": "transfer",
+            "transferId": 8
+          },
+          {
+            "term": 10,
+            "leader": 2,
+            "atMs": 1797028614394,
+            "kind": "transfer",
+            "transferId": 9
+          },
+          {
+            "term": 11,
+            "leader": 1,
+            "atMs": 1797028614399,
+            "kind": "transfer",
+            "transferId": 10
+          },
+          {
+            "term": 12,
+            "leader": 2,
+            "atMs": 1797028614403,
+            "kind": "transfer",
+            "transferId": 11
+          },
+          {
+            "term": 13,
+            "leader": 1,
+            "atMs": 1797028614407,
+            "kind": "transfer",
+            "transferId": 12
+          },
+          {
+            "term": 14,
+            "leader": 2,
+            "atMs": 1797028614411,
+            "kind": "transfer",
+            "transferId": 13
+          },
+          {
+            "term": 15,
+            "leader": 1,
+            "atMs": 1797028614416,
+            "kind": "transfer",
+            "transferId": 14
+          },
+          {
+            "term": 16,
+            "leader": 2,
+            "atMs": 1797028614420,
+            "kind": "transfer",
+            "transferId": 15
+          },
+          {
+            "term": 17,
+            "leader": 1,
+            "atMs": 1797028614424,
+            "kind": "transfer",
+            "transferId": 16
+          }
+        ],
+        "term": 17,
+        "leader": 1
+      },
+      {
+        "chain": [
+          {
+            "term": 1,
+            "leader": 1,
+            "atMs": 1797028614358,
+            "kind": "initial"
+          },
+          {
+            "term": 2,
+            "leader": 2,
+            "atMs": 1797028614361,
+            "kind": "transfer",
+            "transferId": 1
+          },
+          {
+            "term": 3,
+            "leader": 1,
+            "atMs": 1797028614365,
+            "kind": "transfer",
+            "transferId": 2
+          },
+          {
+            "term": 4,
+            "leader": 2,
+            "atMs": 1797028614369,
+            "kind": "transfer",
+            "transferId": 3
+          },
+          {
+            "term": 5,
+            "leader": 1,
+            "atMs": 1797028614373,
+            "kind": "transfer",
+            "transferId": 4
+          },
+          {
+            "term": 6,
+            "leader": 2,
+            "atMs": 1797028614378,
+            "kind": "transfer",
+            "transferId": 5
+          },
+          {
+            "term": 7,
+            "leader": 1,
+            "atMs": 1797028614382,
+            "kind": "transfer",
+            "transferId": 6
+          },
+          {
+            "term": 8,
+            "leader": 2,
+            "atMs": 1797028614386,
+            "kind": "transfer",
+            "transferId": 7
+          },
+          {
+            "term": 9,
+            "leader": 1,
+            "atMs": 1797028614390,
+            "kind": "transfer",
+            "transferId": 8
+          },
+          {
+            "term": 10,
+            "leader": 2,
+            "atMs": 1797028614394,
+            "kind": "transfer",
+            "transferId": 9
+          },
+          {
+            "term": 11,
+            "leader": 1,
+            "atMs": 1797028614399,
+            "kind": "transfer",
+            "transferId": 10
+          },
+          {
+            "term": 12,
+            "leader": 2,
+            "atMs": 1797028614403,
+            "kind": "transfer",
+            "transferId": 11
+          },
+          {
+            "term": 13,
+            "leader": 1,
+            "atMs": 1797028614407,
+            "kind": "transfer",
+            "transferId": 12
+          },
+          {
+            "term": 14,
+            "leader": 2,
+            "atMs": 1797028614411,
+            "kind": "transfer",
+            "transferId": 13
+          },
+          {
+            "term": 15,
+            "leader": 1,
+            "atMs": 1797028614416,
+            "kind": "transfer",
+            "transferId": 14
+          },
+          {
+            "term": 16,
+            "leader": 2,
+            "atMs": 1797028614420,
+            "kind": "transfer",
+            "transferId": 15
+          },
+          {
+            "term": 17,
+            "leader": 1,
+            "atMs": 1797028614424,
+            "kind": "transfer",
+            "transferId": 16
+          }
+        ],
+        "term": 17,
+        "leader": 1
+      },
+      {
+        "chain": [
+          {
+            "term": 1,
+            "leader": 1,
+            "atMs": 1797028614358,
+            "kind": "initial"
+          },
+          {
+            "term": 2,
+            "leader": 2,
+            "atMs": 1797028614361,
+            "kind": "transfer",
+            "transferId": 1
+          },
+          {
+            "term": 3,
+            "leader": 1,
+            "atMs": 1797028614365,
+            "kind": "transfer",
+            "transferId": 2
+          },
+          {
+            "term": 4,
+            "leader": 2,
+            "atMs": 1797028614369,
+            "kind": "transfer",
+            "transferId": 3
+          },
+          {
+            "term": 5,
+            "leader": 1,
+            "atMs": 1797028614373,
+            "kind": "transfer",
+            "transferId": 4
+          },
+          {
+            "term": 6,
+            "leader": 2,
+            "atMs": 1797028614378,
+            "kind": "transfer",
+            "transferId": 5
+          },
+          {
+            "term": 7,
+            "leader": 1,
+            "atMs": 1797028614382,
+            "kind": "transfer",
+            "transferId": 6
+          },
+          {
+            "term": 8,
+            "leader": 2,
+            "atMs": 1797028614386,
+            "kind": "transfer",
+            "transferId": 7
+          },
+          {
+            "term": 9,
+            "leader": 1,
+            "atMs": 1797028614390,
+            "kind": "transfer",
+            "transferId": 8
+          },
+          {
+            "term": 10,
+            "leader": 2,
+            "atMs": 1797028614394,
+            "kind": "transfer",
+            "transferId": 9
+          },
+          {
+            "term": 11,
+            "leader": 1,
+            "atMs": 1797028614399,
+            "kind": "transfer",
+            "transferId": 10
+          },
+          {
+            "term": 12,
+            "leader": 2,
+            "atMs": 1797028614403,
+            "kind": "transfer",
+            "transferId": 11
+          },
+          {
+            "term": 13,
+            "leader": 1,
+            "atMs": 1797028614407,
+            "kind": "transfer",
+            "transferId": 12
+          },
+          {
+            "term": 14,
+            "leader": 2,
+            "atMs": 1797028614411,
+            "kind": "transfer",
+            "transferId": 13
+          },
+          {
+            "term": 15,
+            "leader": 1,
+            "atMs": 1797028614416,
+            "kind": "transfer",
+            "transferId": 14
+          },
+          {
+            "term": 16,
+            "leader": 2,
+            "atMs": 1797028614420,
+            "kind": "transfer",
+            "transferId": 15
+          },
+          {
+            "term": 17,
+            "leader": 1,
+            "atMs": 1797028614424,
+            "kind": "transfer",
+            "transferId": 16
+          }
+        ],
+        "term": 17,
+        "leader": 1
+      }
+    ],
+    "chain": [
+      {
+        "term": 1,
+        "leader": 1,
+        "atMs": 1797028614358,
+        "kind": "initial"
+      },
+      {
+        "term": 2,
+        "leader": 2,
+        "atMs": 1797028614361,
+        "kind": "transfer",
+        "transferId": 1
+      },
+      {
+        "term": 3,
+        "leader": 1,
+        "atMs": 1797028614365,
+        "kind": "transfer",
+        "transferId": 2
+      },
+      {
+        "term": 4,
+        "leader": 2,
+        "atMs": 1797028614369,
+        "kind": "transfer",
+        "transferId": 3
+      },
+      {
+        "term": 5,
+        "leader": 1,
+        "atMs": 1797028614373,
+        "kind": "transfer",
+        "transferId": 4
+      },
+      {
+        "term": 6,
+        "leader": 2,
+        "atMs": 1797028614378,
+        "kind": "transfer",
+        "transferId": 5
+      },
+      {
+        "term": 7,
+        "leader": 1,
+        "atMs": 1797028614382,
+        "kind": "transfer",
+        "transferId": 6
+      },
+      {
+        "term": 8,
+        "leader": 2,
+        "atMs": 1797028614386,
+        "kind": "transfer",
+        "transferId": 7
+      },
+      {
+        "term": 9,
+        "leader": 1,
+        "atMs": 1797028614390,
+        "kind": "transfer",
+        "transferId": 8
+      },
+      {
+        "term": 10,
+        "leader": 2,
+        "atMs": 1797028614394,
+        "kind": "transfer",
+        "transferId": 9
+      },
+      {
+        "term": 11,
+        "leader": 1,
+        "atMs": 1797028614399,
+        "kind": "transfer",
+        "transferId": 10
+      },
+      {
+        "term": 12,
+        "leader": 2,
+        "atMs": 1797028614403,
+        "kind": "transfer",
+        "transferId": 11
+      },
+      {
+        "term": 13,
+        "leader": 1,
+        "atMs": 1797028614407,
+        "kind": "transfer",
+        "transferId": 12
+      },
+      {
+        "term": 14,
+        "leader": 2,
+        "atMs": 1797028614411,
+        "kind": "transfer",
+        "transferId": 13
+      },
+      {
+        "term": 15,
+        "leader": 1,
+        "atMs": 1797028614416,
+        "kind": "transfer",
+        "transferId": 14
+      },
+      {
+        "term": 16,
+        "leader": 2,
+        "atMs": 1797028614420,
+        "kind": "transfer",
+        "transferId": 15
+      },
+      {
+        "term": 17,
+        "leader": 1,
+        "atMs": 1797028614424,
+        "kind": "transfer",
+        "transferId": 16
+      }
+    ],
+    "chainConsistent": true,
+    "nodeStates": {
+      "1": {
+        "id": 1,
+        "term": 17,
+        "role": 1,
+        "leader": 1,
+        "fenced": false,
+        "logLength": 1200,
+        "appliedCount": 1200,
+        "servedWrites": 680,
+        "rejected": 27
+      },
+      "2": {
+        "id": 2,
+        "term": 17,
+        "role": 0,
+        "leader": 1,
+        "fenced": true,
+        "logLength": 1200,
+        "appliedCount": 1200,
+        "servedWrites": 520,
+        "rejected": 32
+      }
+    },
+    "nodesConverged": true,
+    "dual": {
+      "acceptedWrites": 1200,
+      "termLeaders": {
+        "1": {
+          "1": 216
+        },
+        "2": {
+          "2": 258
+        },
+        "3": {
+          "1": 297
+        },
+        "4": {
+          "2": 252
+        },
+        "5": {
+          "1": 167
+        },
+        "6": {
+          "2": 10
+        }
+      },
+      "conflictingTerms": 0,
+      "violationWrites": 0,
+      "violations": null,
+      "clean": true
+    },
+    "maxTransferElapsedNs": 67285331,
+    "transferDeadlineOk": true,
+    "withinDeadlineCount": 32
+  },
+  "decisionLatency": {
+    "samples": 50000,
+    "minNs": 15,
+    "p50Ns": 18,
+    "p95Ns": 18,
+    "p99Ns": 19,
+    "maxNs": 154582,
+    "meanNs": 22.14974
+  },
+  "memory": {
+    "rssBytes": 10801152,
+    "hwmBytes": 10817536,
+    "limitBytes": 16777216,
+    "heapAllocBytes": 484792,
+    "heapSysBytes": 11829248
+  }
+}

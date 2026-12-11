@@ -1,6 +1,6 @@
 {
   "title": "旁听节点不计票：数据成员多数派修复验收报告（300 写事故回放）",
-  "generatedAt": "2026-12-12T06:01:15+08:00",
+  "generatedAt": "2026-12-12T06:19:05+08:00",
   "goVersion": "go1.26.8",
   "osArch": "linux/amd64",
   "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
@@ -40,7 +40,7 @@
       "name": "zero_loss_incident_replay",
       "title": "300 写事故回放：修复口径丢数据为 0",
       "gate": "降级窗口 d1 不可用期间不得确认写入；d1 恢复补齐并双副本落盘后提交 300 条；同样损毁领导 d0 磁盘后从 d1 恢复 300/300，missing=0 mismatch=0",
-      "actual": "修复口径：降级窗口确认=0/拒绝=300（数据水位 [300 0]，旁听赞成 300 张不计票）；d1 恢复后补齐提交=300；断电+毁 d0 盘后从 d1(ID=2) 恢复=300/300，missing=0 mismatch=0，丢失=0；生产计票 max=18968ns",
+      "actual": "修复口径：降级窗口确认=0/拒绝=300（数据水位 [300 0]，旁听赞成 300 张不计票）；d1 恢复后补齐提交=300；断电+毁 d0 盘后从 d1(ID=2) 恢复=300/300，missing=0 mismatch=0，丢失=0；生产计票 max=4300ns",
       "pass": true,
       "metrics": {
         "degradedAcked": 0,
@@ -61,7 +61,7 @@
         "mismatch": 0,
         "missing": 0,
         "observerGrantsNotCounted": 300,
-        "productionDecisionMaxNs": 18968,
+        "productionDecisionMaxNs": 4300,
         "recovered": 300,
         "recoveredFrom": {
           "2": 300
@@ -74,19 +74,19 @@
       "name": "count_latency_50us",
       "title": "计票耗时 0.05 毫秒以内（生产 Count 纯函数）",
       "gate": "单次采样 60000 次 p99 ≤ 50000ns；2000 批×1000 次批均最大 ≤ 50000ns；函数零堆分配（go benchmark 见 go-bench.log）",
-      "actual": "单次样本=60000 p50=28ns p99=42ns p999=68ns 原始max=41220ns（调度尾噪，仅观测）；批均 2000 批 p50=12ns p99=25ns max=109ns（上限 50000ns=0.05ms）；BenchmarkCount 实测约 3~10ns/op、0 B/op、0 allocs",
+      "actual": "单次样本=60000 p50=30ns p99=52ns p999=96ns 原始max=52256ns（调度尾噪，仅观测）；批均 2000 批 p50=11ns p99=26ns max=101ns（上限 50000ns=0.05ms）；BenchmarkCount 实测约 3~10ns/op、0 B/op、0 allocs",
       "pass": true,
       "metrics": {
         "batchCalls": 1000,
-        "batchMeanMaxNs": 109,
-        "batchMeanP50Ns": 12,
-        "batchMeanP99Ns": 25,
+        "batchMeanMaxNs": 101,
+        "batchMeanP50Ns": 11,
+        "batchMeanP99Ns": 26,
         "batchRounds": 2000,
         "limitNs": 50000,
-        "p50Ns": 28,
-        "p999Ns": 68,
-        "p99Ns": 42,
-        "rawMaxNs": 41220,
+        "p50Ns": 30,
+        "p999Ns": 96,
+        "p99Ns": 52,
+        "rawMaxNs": 52256,
         "samples": 60000
       }
     },
@@ -94,7 +94,7 @@
       "name": "concurrent_count_consistent",
       "title": "并发计票观测到的票数一致（含并发写索引/WAL 核对）",
       "gate": "16 goroutine×2000 次并行 Count 与串行基准逐字段相等；Collector 并发收票快照零违例、终态=串行复算；16 生产者×19 写索引恰为 1..304 且两数据副本 WAL 逐帧一致",
-      "actual": "并行计数观测=32000 次，不一致=0；Collector Add=800/Snapshot=16000，违例=0，终态串行一致=true（DataYes=400 Pass=true）；并发写 total=304 unique=304 重复/空洞=0 连续=true WAL一致=true frames=map[1:304 2:304] 生产计票max=10956ns",
+      "actual": "并行计数观测=32000 次，不一致=0；Collector Add=800/Snapshot=16000，违例=0，终态串行一致=true（DataYes=400 Pass=true）；并发写 total=304 unique=304 重复/空洞=0 连续=true WAL一致=true frames=map[1:304 2:304] 生产计票max=12611ns",
       "pass": true,
       "metrics": {
         "collectorAdds": 800,
@@ -151,14 +151,14 @@
       "name": "resident_memory_8mib",
       "title": "常驻内存 8MB 以内（精简验收驱动峰值 VmHWM 口径）",
       "gate": "go build -trimpath -ldflags=\"-s -w\" 驱动进程在完整 workload 后 /proc/self/status VmHWM ≤ 8 MiB",
-      "actual": "VmHWM=5.04MiB VmRSS=4.62MiB HeapAlloc=0.41MiB HeapSys=7.25MiB（上限 8MiB；驱动 main 设置 GCPercent=20、MemoryLimit=4MiB 约束验证进程自身）",
+      "actual": "VmHWM=5.17MiB VmRSS=4.73MiB HeapAlloc=0.43MiB HeapSys=7.16MiB（上限 8MiB；驱动 main 设置 GCPercent=20、MemoryLimit=4MiB 约束验证进程自身）",
       "pass": true,
       "metrics": {
-        "heapAllocBytes": 435072,
-        "heapSysBytes": 7602176,
+        "heapAllocBytes": 449288,
+        "heapSysBytes": 7503872,
         "limitBytes": 8388608,
-        "vmHwmBytes": 5283840,
-        "vmRssBytes": 4841472
+        "vmHwmBytes": 5423104,
+        "vmRssBytes": 4964352
       }
     }
   ]

@@ -1,0 +1,43 @@
+{
+  "overall_pass": true,
+  "generatedAt": "2026-12-12T03:21:46+08:00",
+  "gates": {
+    "1_batch_size_capped": {
+      "pass": true,
+      "actual": "8000 积压切分序列 canonical（64/256/1000 由 Go 验收测试断言）；本次报告最大观测批=256，一致性轮次全部=256，边界用例无越界，cap=32 小批全部=32",
+      "gate": "任意观测批大小 \u003c= Config.MaxBatch"
+    },
+    "2_downstream_timeouts_zero": {
+      "pass": true,
+      "actual": "事故基线 300 轮超时=300（复现 300）；修复后 2400000 条超时=0 / 管道计数=0",
+      "gate": "修复后下游超时 = 0，且旧形态能复现 300 次"
+    },
+    "3_throughput_ge_50k": {
+      "pass": true,
+      "actual": "3 轮速率 [2354911, 2084560, 2159831]；min=2084560 条/秒，median=2159831",
+      "gate": "吞吐 \u003e= 50000 条/秒"
+    },
+    "4_resident_memory_le_32mib": {
+      "pass": true,
+      "actual": "VmRSS=5.32 MiB VmHWM=8.34 MiB HeapInuse=1.38 MiB；管道确定性缓冲上界≈1.20 MiB",
+      "gate": "常驻 VmRSS \u003c= 32 MiB"
+    },
+    "5_concurrent_batch_sizes_consistent": {
+      "pass": true,
+      "actual": "5 轮×16 生产者（每轮 16384 条 = 64 批×256），批批等于上限且序列可复现；默认 Linger 50 万饱和：max=256、满批占比=0.9990",
+      "gate": "并发提交观测到的批大小一致（饱和时批批等于上限，多轮序列相同）"
+    },
+    "6_sub_cap_boundary_no_degrade": {
+      "pass": true,
+      "actual": "边界用例 4 个全部通过；cap=32 小批吞吐=2409284 条/秒且 true",
+      "gate": "积压 \u003c 批上限（255/256、单条、余数尾批）即时完整送达，不退化"
+    },
+    "incident_baseline_reproduced": {
+      "pass": true,
+      "actual": "legacy 一次全取 8000 条 × 300 轮 → 超时 300",
+      "gate": "复现题面事故：超时 300 次"
+    }
+  },
+  "throughputMinItemsPerSec": 2084559.5841944006,
+  "vmRssMiB": 5.31640625
+}

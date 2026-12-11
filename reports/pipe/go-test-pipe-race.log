@@ -1,0 +1,44 @@
+=== RUN   TestAcceptance_Gate1_BatchSizeCapped
+=== RUN   TestAcceptance_Gate1_BatchSizeCapped/max=64
+=== RUN   TestAcceptance_Gate1_BatchSizeCapped/max=256
+=== RUN   TestAcceptance_Gate1_BatchSizeCapped/max=1000
+--- PASS: TestAcceptance_Gate1_BatchSizeCapped (0.06s)
+    --- PASS: TestAcceptance_Gate1_BatchSizeCapped/max=64 (0.02s)
+    --- PASS: TestAcceptance_Gate1_BatchSizeCapped/max=256 (0.02s)
+    --- PASS: TestAcceptance_Gate1_BatchSizeCapped/max=1000 (0.02s)
+=== RUN   TestAcceptance_Gate2_ZeroDownstreamTimeouts
+--- PASS: TestAcceptance_Gate2_ZeroDownstreamTimeouts (0.45s)
+=== RUN   TestAcceptance_Gate3_ThroughputAtLeast50k
+    acceptance_test.go:134: 吞吐 603649 条/秒（200000 条 / 331.31811ms，下游批次 783）
+--- PASS: TestAcceptance_Gate3_ThroughputAtLeast50k (0.33s)
+=== RUN   TestAcceptance_Gate4_MemoryBoundByConstruction
+    acceptance_test.go:158: 管道确定性缓冲上界 ≈ 1.20 MiB（按每条 288B 保守计），门槛 32 MiB
+--- PASS: TestAcceptance_Gate4_MemoryBoundByConstruction (0.00s)
+=== RUN   TestAcceptance_Gate5_ConcurrentBatchSizesConsistent
+--- PASS: TestAcceptance_Gate5_ConcurrentBatchSizesConsistent (0.14s)
+=== RUN   TestAcceptance_Gate6_SubCapBoundaryNoDegrade
+--- PASS: TestAcceptance_Gate6_SubCapBoundaryNoDegrade (0.02s)
+=== RUN   TestPipe
+--- PASS: TestPipe (0.00s)
+=== RUN   TestBatch_IncidentShapes
+--- PASS: TestBatch_IncidentShapes (0.00s)
+=== RUN   TestBackpressure_Boundary
+--- PASS: TestBackpressure_Boundary (0.00s)
+=== RUN   TestPipeline_NeverExceedsMaxAndAccountsAll
+--- PASS: TestPipeline_NeverExceedsMaxAndAccountsAll (0.00s)
+=== RUN   TestPipeline_FlushDeliversPartialImmediately
+--- PASS: TestPipeline_FlushDeliversPartialImmediately (0.00s)
+=== RUN   TestPipeline_LingerFlushesSubCapTail
+--- PASS: TestPipeline_LingerFlushesSubCapTail (0.01s)
+=== RUN   TestPipeline_ConcurrentSubmitNoLossNoDup
+--- PASS: TestPipeline_ConcurrentSubmitNoLossNoDup (0.23s)
+=== RUN   TestPipeline_CloseRejectsSubmit
+--- PASS: TestPipeline_CloseRejectsSubmit (0.00s)
+=== RUN   TestPipeline_SubmitBackpressureAndCancel
+--- PASS: TestPipeline_SubmitBackpressureAndCancel (0.00s)
+=== RUN   TestPipeline_DownstreamTimeoutCounted
+--- PASS: TestPipeline_DownstreamTimeoutCounted (0.01s)
+=== RUN   TestNewPipeline_InvalidConfig
+--- PASS: TestNewPipeline_InvalidConfig (0.00s)
+PASS
+ok  	gostore/internal/pipe	2.265s

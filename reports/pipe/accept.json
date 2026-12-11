@@ -1,0 +1,283 @@
+{
+  "ok": true,
+  "generatedAt": "2026-12-12T03:21:46+08:00",
+  "goVersion": "go1.26.8",
+  "hostCpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+  "config": {
+    "maxBatch": 256,
+    "queueCap": 4096,
+    "lingerMs": 2,
+    "batchTimeoutMs": 5,
+    "throughputGateItemsPerSec": 50000,
+    "memoryGateRssMiB": 32,
+    "incidentBacklog": 8000,
+    "incidentEpisodes": 300,
+    "downstreamBatchBudget": 1024,
+    "consistencyRounds": 5,
+    "consistencyProducers": 16
+  },
+  "incidentBaseline": {
+    "legacyFetchSize": 8000,
+    "episodes": 300,
+    "baselineTimeouts": 300,
+    "reproduces300Timeouts": true,
+    "rootCause": "旧管道对 8000 条积压一次全取，单批 8000 \u003e 下游超时容量 1024，每轮必然超时"
+  },
+  "timeoutGate": {
+    "fixedItems": 2400000,
+    "fixedBatches": 9385,
+    "maxObservedBatchSize": 256,
+    "fixedDownstreamTimeouts": 0,
+    "pipelineTimeoutCounter": 0,
+    "zeroTimeout": true
+  },
+  "concurrentBatchConsistency": {
+    "rounds": [
+      {
+        "round": 1,
+        "batches": 64,
+        "observedSizeSet": [
+          256
+        ],
+        "allBatchesEqualCap": true,
+        "vectorMatchesFirstRound": true
+      },
+      {
+        "round": 2,
+        "batches": 64,
+        "observedSizeSet": [
+          256
+        ],
+        "allBatchesEqualCap": true,
+        "vectorMatchesFirstRound": true
+      },
+      {
+        "round": 3,
+        "batches": 64,
+        "observedSizeSet": [
+          256
+        ],
+        "allBatchesEqualCap": true,
+        "vectorMatchesFirstRound": true
+      },
+      {
+        "round": 4,
+        "batches": 64,
+        "observedSizeSet": [
+          256
+        ],
+        "allBatchesEqualCap": true,
+        "vectorMatchesFirstRound": true
+      },
+      {
+        "round": 5,
+        "batches": 64,
+        "observedSizeSet": [
+          256
+        ],
+        "allBatchesEqualCap": true,
+        "vectorMatchesFirstRound": true
+      }
+    ],
+    "consistent": true,
+    "defaultLingerSaturation": {
+      "items": 500000,
+      "batches": 1955,
+      "maxBatchSize": 256,
+      "allCapped": true,
+      "fullBatchCount": 1953,
+      "fullBatchRatio": 0.9989769820971867,
+      "sizeHistogram": {
+        "15": 1,
+        "17": 1,
+        "256": 1953
+      }
+    }
+  },
+  "subCapBoundary": {
+    "cases": [
+      {
+        "name": "pending255_lt_cap256_flush_exact",
+        "wantSizes": [
+          255
+        ],
+        "gotSizes": [
+          255
+        ],
+        "pass": true,
+        "note": "积压小于批上限时整批（255）精确下发，不凑满、不拆分"
+      },
+      {
+        "name": "single_item",
+        "wantSizes": [
+          1
+        ],
+        "gotSizes": [
+          1
+        ],
+        "pass": true,
+        "note": "单条边界即时成批，不等待凑批"
+      },
+      {
+        "name": "pending255_linger_autoflush",
+        "wantSizes": null,
+        "gotSizes": [
+          255
+        ],
+        "elapsedMs": 2.388,
+        "pass": true,
+        "note": "无显式 Flush 时 Linger 自动冲刷尾批，1s 内送达且不超上限"
+      },
+      {
+        "name": "backlog8000_cap256_residual64",
+        "wantSizes": [
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          64
+        ],
+        "gotSizes": [
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          64
+        ],
+        "pass": true,
+        "note": "非整除余数 64 作为尾批送达，不丢弃、不形成超批"
+      }
+    ],
+    "smallCap32ThroughputIPS": 2409284.2189000053,
+    "smallCapAllBatches32": true,
+    "pass": true
+  },
+  "throughput": {
+    "rounds": [
+      {
+        "round": 1,
+        "items": 500000,
+        "elapsedMs": 212.322,
+        "itemsPerSec": 2354911.234258525,
+        "batches": 1954
+      },
+      {
+        "round": 2,
+        "items": 500000,
+        "elapsedMs": 239.858,
+        "itemsPerSec": 2084559.5841944006,
+        "batches": 1955
+      },
+      {
+        "round": 3,
+        "items": 500000,
+        "elapsedMs": 231.499,
+        "itemsPerSec": 2159830.7404579693,
+        "batches": 1954
+      }
+    ],
+    "minItemsPerSec": 2084559.5841944006,
+    "medianItemsPerSec": 2159830.7404579693,
+    "pass": true
+  },
+  "memory": {
+    "vmRssMiB": 5.31640625,
+    "vmHwmMiB": 8.3359375,
+    "rusageMaxRssMiB": 8.3359375,
+    "heapAllocMiB": 0.49161529541015625,
+    "heapInuseMiB": 1.375,
+    "modeledPipelineBufferMiB": 1.1953125,
+    "rssLe32MiB": true
+  },
+  "gates": {
+    "1_batch_size_capped": {
+      "pass": true,
+      "actual": "8000 积压切分序列 canonical（64/256/1000 由 Go 验收测试断言）；本次报告最大观测批=256，一致性轮次全部=256，边界用例无越界，cap=32 小批全部=32",
+      "gate": "任意观测批大小 \u003c= Config.MaxBatch"
+    },
+    "2_downstream_timeouts_zero": {
+      "pass": true,
+      "actual": "事故基线 300 轮超时=300（复现 300）；修复后 2400000 条超时=0 / 管道计数=0",
+      "gate": "修复后下游超时 = 0，且旧形态能复现 300 次"
+    },
+    "3_throughput_ge_50k": {
+      "pass": true,
+      "actual": "3 轮速率 [2354911, 2084560, 2159831]；min=2084560 条/秒，median=2159831",
+      "gate": "吞吐 \u003e= 50000 条/秒"
+    },
+    "4_resident_memory_le_32mib": {
+      "pass": true,
+      "actual": "VmRSS=5.32 MiB VmHWM=8.34 MiB HeapInuse=1.38 MiB；管道确定性缓冲上界≈1.20 MiB",
+      "gate": "常驻 VmRSS \u003c= 32 MiB"
+    },
+    "5_concurrent_batch_sizes_consistent": {
+      "pass": true,
+      "actual": "5 轮×16 生产者（每轮 16384 条 = 64 批×256），批批等于上限且序列可复现；默认 Linger 50 万饱和：max=256、满批占比=0.9990",
+      "gate": "并发提交观测到的批大小一致（饱和时批批等于上限，多轮序列相同）"
+    },
+    "6_sub_cap_boundary_no_degrade": {
+      "pass": true,
+      "actual": "边界用例 4 个全部通过；cap=32 小批吞吐=2409284 条/秒且 true",
+      "gate": "积压 \u003c 批上限（255/256、单条、余数尾批）即时完整送达，不退化"
+    },
+    "incident_baseline_reproduced": {
+      "pass": true,
+      "actual": "legacy 一次全取 8000 条 × 300 轮 → 超时 300",
+      "gate": "复现题面事故：超时 300 次"
+    }
+  }
+}

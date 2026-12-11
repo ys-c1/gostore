@@ -1,0 +1,66 @@
+bash scripts/verify.sh
+== [1/5] gofmt ==
+gofmt: clean
+== [2/5] go vet ==
+== [3/5] go test -count=1 ./... ==
+?   	gostore/cmd/crashrecverify	[no test files]
+?   	gostore/cmd/store	[no test files]
+ok  	gostore/internal/affinity	0.004s
+ok  	gostore/internal/antientropy	0.005s
+ok  	gostore/internal/commit	0.003s
+ok  	gostore/internal/compactlog	0.005s
+ok  	gostore/internal/compat	0.002s
+ok  	gostore/internal/conflict	0.002s
+ok  	gostore/internal/crashrec	0.334s
+ok  	gostore/internal/crossdc	0.002s
+ok  	gostore/internal/election	0.004s
+ok  	gostore/internal/failover	0.006s
+ok  	gostore/internal/gcgrace	0.005s
+ok  	gostore/internal/health	0.007s
+ok  	gostore/internal/hint	0.005s
+ok  	gostore/internal/idempotent	0.002s
+ok  	gostore/internal/lagmon	0.006s
+ok  	gostore/internal/leaderlease	0.003s
+ok  	gostore/internal/leaseread	0.006s
+ok  	gostore/internal/logmatch	0.004s
+ok  	gostore/internal/member	0.007s
+ok  	gostore/internal/merge	0.004s
+ok  	gostore/internal/merkle	0.006s
+ok  	gostore/internal/oplog	0.008s
+ok  	gostore/internal/pipe	0.003s
+ok  	gostore/internal/quorum	0.005s
+ok  	gostore/internal/readindex	0.003s
+ok  	gostore/internal/readonly	0.002s
+ok  	gostore/internal/rebalance	0.003s
+ok  	gostore/internal/replicate	0.015s
+ok  	gostore/internal/restore	0.004s
+ok  	gostore/internal/route	0.003s
+ok  	gostore/internal/shard	0.002s
+ok  	gostore/internal/snapshot	0.002s
+ok  	gostore/internal/split	0.005s
+ok  	gostore/internal/term	0.003s
+ok  	gostore/internal/tomb	0.003s
+ok  	gostore/internal/topology	0.002s
+ok  	gostore/internal/transfer	0.004s
+ok  	gostore/internal/vclock	0.002s
+ok  	gostore/internal/verify	0.003s
+ok  	gostore/internal/witness	0.002s
+ok  	gostore/internal/xcluster	0.001s
+== [4/5] go test -race -count=1 ./internal/crashrec ==
+ok  	gostore/internal/crashrec	2.406s
+== [5/5] 量化验收门禁（2s / 16MiB / 并发一致 / 全未提交边界） ==
+[PASS] incident_last_committed_index                  LastCommitted=1000 want 1000
+[PASS] incident_excess_entries_zero                   Dropped=1200 Kept=1000（要求丢弃 1200、保留 1000）
+[PASS] incident_recovery_under_2s                     恢复耗时 641.368µs（预算 2s）
+[PASS] incident_restart_reads_no_phantom_data         重启读到 1000 条已提交数据且全部对账一致；1200 条未提交键均不可见
+[PASS] recovery_idempotent_on_reopen                  二次恢复 LastCommitted=1000 Dropped=0
+[PASS] all_uncommitted_boundary_truncates_all         LastCommitted=-1 Dropped=1200 CutBytes=0 耗时=894.4µs
+[PASS] all_uncommitted_reopen_empty                   截空后重启读到 0 条
+[PASS] concurrent_recovery_index_consistent           32 路并发全部观测 LastCommitted=1000，同一 Report；墙钟 491.672µs
+[PASS] large_tail_recovery_under_2s                   5 万尾恢复 13.723876ms，丢弃 50000 帧
+[PASS] resident_memory_under_16mb                     VmRSS=8.33 MiB VmHWM=8.44 MiB（硬门 16 MiB）HeapAlloc=0.36 MiB
+
+overall_pass = true（10 个 gate，0 个失败）
+report: reports/crashrec/accept.json
+
+ALL CRASHREC ACCEPTANCE GATES PASSED

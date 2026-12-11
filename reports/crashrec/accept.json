@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-12T03:37:08.047125097+08:00",
+  "go_version": "go1.26.8",
+  "host": "Linux",
+  "overall_pass": true,
+  "gates": [
+    {
+      "name": "incident_last_committed_index",
+      "pass": true,
+      "value": 1000,
+      "limit": 1000,
+      "unit": "index",
+      "detail": "LastCommitted=1000 want 1000"
+    },
+    {
+      "name": "incident_excess_entries_zero",
+      "pass": true,
+      "value": 1200,
+      "limit": 0,
+      "unit": "dropped",
+      "detail": "Dropped=1200 Kept=1000（要求丢弃 1200、保留 1000）"
+    },
+    {
+      "name": "incident_recovery_under_2s",
+      "pass": true,
+      "value": 0.000641368,
+      "limit": 2,
+      "unit": "seconds",
+      "detail": "恢复耗时 641.368µs（预算 2s）"
+    },
+    {
+      "name": "incident_restart_reads_no_phantom_data",
+      "pass": true,
+      "value": 0,
+      "limit": 0,
+      "unit": "",
+      "detail": "重启读到 1000 条已提交数据且全部对账一致；1200 条未提交键均不可见"
+    },
+    {
+      "name": "recovery_idempotent_on_reopen",
+      "pass": true,
+      "value": 1000,
+      "limit": 1000,
+      "unit": "index",
+      "detail": "二次恢复 LastCommitted=1000 Dropped=0"
+    },
+    {
+      "name": "all_uncommitted_boundary_truncates_all",
+      "pass": true,
+      "value": -1,
+      "limit": -1,
+      "unit": "index",
+      "detail": "LastCommitted=-1 Dropped=1200 CutBytes=0 耗时=894.4µs"
+    },
+    {
+      "name": "all_uncommitted_reopen_empty",
+      "pass": true,
+      "value": 0,
+      "limit": 0,
+      "unit": "records",
+      "detail": "截空后重启读到 0 条"
+    },
+    {
+      "name": "concurrent_recovery_index_consistent",
+      "pass": true,
+      "value": 1000,
+      "limit": 1000,
+      "unit": "index",
+      "detail": "32 路并发全部观测 LastCommitted=1000，同一 Report；墙钟 491.672µs"
+    },
+    {
+      "name": "large_tail_recovery_under_2s",
+      "pass": true,
+      "value": 0.013723876,
+      "limit": 2,
+      "unit": "seconds",
+      "detail": "5 万尾恢复 13.723876ms，丢弃 50000 帧"
+    },
+    {
+      "name": "resident_memory_under_16mb",
+      "pass": true,
+      "value": 8851456,
+      "limit": 16777216,
+      "unit": "bytes",
+      "detail": "VmRSS=8.33 MiB VmHWM=8.44 MiB（硬门 16 MiB）HeapAlloc=0.36 MiB"
+    }
+  ],
+  "memory": {
+    "vmrss_bytes": 8732672,
+    "vmhwm_bytes": 8851456,
+    "heap_alloc_bytes": 380040,
+    "sys_bytes": 17955080
+  },
+  "timings": [
+    {
+      "scenario": "incident-1000+1200",
+      "elapsed": 641368
+    },
+    {
+      "scenario": "all-uncommitted-1200",
+      "elapsed": 894400
+    },
+    {
+      "scenario": "concurrent-32",
+      "elapsed": 491672
+    },
+    {
+      "scenario": "tail-50000",
+      "elapsed": 13723876
+    }
+  ]
+}

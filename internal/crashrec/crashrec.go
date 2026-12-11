@@ -29,3 +29,9 @@ func TruncateTail(es []Entry) int {
 	}
 	return n
 }
+
+// Recover 是内存日志的恢复判定：返回可安全保留的最后索引与需丢弃的条目数，
+// 分别等价于 Keep 与 TruncateTail。磁盘 WAL 的实际截断见 wal.go 的 RecoverDir。
+func Recover(es []Entry) (lastCommitted int, dropped int) {
+	return Keep(es), TruncateTail(es)
+}

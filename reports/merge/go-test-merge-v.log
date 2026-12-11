@@ -1,0 +1,41 @@
+=== RUN   TestEvaluateBoundarySemantics
+=== RUN   TestEvaluateBoundarySemantics/事故_600+600=1200_超上限
+=== RUN   TestEvaluateBoundarySemantics/超限一格_500+501=1001
+=== RUN   TestEvaluateBoundarySemantics/边界_500+500_恰好_1000_必须放行
+=== RUN   TestEvaluateBoundarySemantics/边界_1000+0_恰好_1000_必须放行
+=== RUN   TestEvaluateBoundarySemantics/小分片_10+20=30
+=== RUN   TestEvaluateBoundarySemantics/同一分片_ID_拒绝
+=== RUN   TestEvaluateBoundarySemantics/上限为_0_判定不可用
+=== RUN   TestEvaluateBoundarySemantics/上限为负判定不可用
+=== RUN   TestEvaluateBoundarySemantics/负键数输入非法
+--- PASS: TestEvaluateBoundarySemantics (0.00s)
+    --- PASS: TestEvaluateBoundarySemantics/事故_600+600=1200_超上限 (0.00s)
+    --- PASS: TestEvaluateBoundarySemantics/超限一格_500+501=1001 (0.00s)
+    --- PASS: TestEvaluateBoundarySemantics/边界_500+500_恰好_1000_必须放行 (0.00s)
+    --- PASS: TestEvaluateBoundarySemantics/边界_1000+0_恰好_1000_必须放行 (0.00s)
+    --- PASS: TestEvaluateBoundarySemantics/小分片_10+20=30 (0.00s)
+    --- PASS: TestEvaluateBoundarySemantics/同一分片_ID_拒绝 (0.00s)
+    --- PASS: TestEvaluateBoundarySemantics/上限为_0_判定不可用 (0.00s)
+    --- PASS: TestEvaluateBoundarySemantics/上限为负判定不可用 (0.00s)
+    --- PASS: TestEvaluateBoundarySemantics/负键数输入非法 (0.00s)
+=== RUN   TestIncident1200BlockedAndBurst300ZeroFailures
+--- PASS: TestIncident1200BlockedAndBurst300ZeroFailures (0.00s)
+=== RUN   TestBoundaryExactlyLimitMergesAndWritesContinue
+--- PASS: TestBoundaryExactlyLimitMergesAndWritesContinue (0.00s)
+=== RUN   TestConcurrentWritesObservedCountsConsistent
+--- PASS: TestConcurrentWritesObservedCountsConsistent (0.00s)
+=== RUN   TestConcurrentMergeStormPreservesKeysAndCap
+    acceptance_test.go:345: 并发合并风暴：并发期成功合并 39 次，收敛周期再合并 0 次，最终分片 1 个
+--- PASS: TestConcurrentMergeStormPreservesKeysAndCap (0.00s)
+=== RUN   TestDecisionLatencyUnder50Micros
+    acceptance_test.go:361: 合并判定耗时 samples=50000 min=20ns p50=22ns p95=27ns p99=34ns max=39687ns mean=26.1ns 批量摊销=1.08ns/次（门限 50000ns）
+--- PASS: TestDecisionLatencyUnder50Micros (0.01s)
+=== RUN   TestResidentMemoryUnder16MB
+    acceptance_test.go:429: 常驻内存 RSS=8.14MiB VmHWM=8.14MiB（上限 16MiB）
+--- PASS: TestResidentMemoryUnder16MB (0.00s)
+=== RUN   TestProcessMemoryReaderWorks
+--- PASS: TestProcessMemoryReaderWorks (0.00s)
+=== RUN   TestMerge
+--- PASS: TestMerge (0.00s)
+PASS
+ok  	gostore/internal/merge	0.011s

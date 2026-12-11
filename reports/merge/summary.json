@@ -1,0 +1,96 @@
+{
+  "uid": "reczz28kBH0VYkU1",
+  "overall_pass": true,
+  "gates": {
+    "over_limit_no_merge": {
+      "pass": true,
+      "name": "超上限不合并（1200 > 1000 双重拒绝且两片原样保留）",
+      "detail": "Evaluate(600,600,limit=1000) => merge=false reason=combined_over_limit；Manager.MergePair => merged=false reason=combined_over_limit；拒绝后分片计数 map[1:600 2:600]，成功合并数=0"
+    },
+    "naive_incident_reproduces_300": {
+      "pass": true,
+      "name": "事故复现对照：无条件合并的旧路径恰好 300 次写失败",
+      "detail": "朴素模型把两片拼成 1200 键的超限分片（上限 1000），随后 300 个全新键写入失败=300、成功=0（题面口径：失败 300 次）"
+    },
+    "zero_write_failures": {
+      "pass": true,
+      "name": "修复后 300 次后续写入失败为 0",
+      "detail": "同一 600+600 初始形状拒绝合并后，300 个写入全部成功（errors=0），总键数=1500，分片分布 map[1:900 2:600]，最大单片=900≤1000，不变量校验通过"
+    },
+    "boundary_exact_limit_no_regression": {
+      "pass": true,
+      "name": "合计恰好等于上限 1000 的边界合并放行且后续写入不退化",
+      "detail": "500+500=1000：Evaluate 放行（reason=eligible），合并后幸存片恰好 1000 键；+1=1001 的组合被拒绝；随后 120 写全部由新分片 3 承接（counts=map[1:1000 3:120]，errors=0），满片保持 1000 不退化"
+    },
+    "decision_latency_0_05ms": {
+      "pass": true,
+      "name": "合并判定 0.05 毫秒以内",
+      "detail": "真实 Evaluate 逐次采样 200000：p50=26ns p99=28ns max=21217ns mean=26.6ns；批量 1000000 次摊销 1.16ns/次；含读锁与地图计数的 Manager.DecidePair p99=36ns。门限 50000ns（0.05ms）"
+    },
+    "concurrent_counts_consistent": {
+      "pass": true,
+      "name": "并发写入下观测到的键数一致",
+      "detail": "16 个写协程共 1936 次写、4 个读协程飞行快照、2 个合并协程并发周期；写错误=0 读不一致=0 丢键=0；终态总键 2881==期望 2881；合并 22 次后 3 个分片，最大单片 1000≤1000，不变量通过"
+    },
+    "concurrent_merge_storm_converges": {
+      "pass": true,
+      "name": "并发合并风暴确定性收敛：40 片×20 键合并为 1 片且 39 次合并、零丢键",
+      "detail": "6 个合并协程各跑 25 周期后再收敛：成功合并 39 次（期望 39），最终分片 1（期望 1），总键 800（期望 800），不变量通过"
+    },
+    "resident_memory_16mb": {
+      "pass": true,
+      "name": "常驻内存 16MB 以内",
+      "detail": "VmRSS=5.50MiB VmHWM=7.91MiB（16MiB 上限）HeapAlloc=0.36MiB"
+    }
+  },
+  "decisionLatency": {
+    "samples": 200000,
+    "minNs": 23,
+    "p50Ns": 26,
+    "p95Ns": 27,
+    "p99Ns": 28,
+    "maxNs": 21217,
+    "meanNs": 26.60018
+  },
+  "batchNsPerDecision": 1.156336,
+  "memory": {
+    "rssBytes": 5763072,
+    "hwmBytes": 8294400,
+    "limitBytes": 16777216,
+    "heapAllocBytes": 378424,
+    "heapSysBytes": 11993088
+  },
+  "metrics": {
+    "incidentCombined": 1200,
+    "incidentLimit": 1000,
+    "naiveCombinedAfterMerge": 1200,
+    "naiveWriteFailures": 300,
+    "naiveWriteSuccess": 0,
+    "fixedWriteCalls": 300,
+    "fixedWriteErrors": 0,
+    "fixedTotalKeys": 1500,
+    "fixedShardCounts": {
+      "1": 900,
+      "2": 600
+    },
+    "boundaryCombined": 1000,
+    "boundaryMergedCount": 1000,
+    "boundaryPostWrites": 120,
+    "boundaryPostErrors": 0,
+    "concurrentWriters": 16,
+    "concurrentWriterKeys": 120,
+    "concurrentWriteCalls": 1936,
+    "concurrentWriteErrors": 0,
+    "readerViolations": 0,
+    "concurrentExpectedTotal": 2881,
+    "concurrentObservedTotal": 2881,
+    "concurrentMerges": 22,
+    "concurrentFinalShards": 3,
+    "concurrentMaxShardKeys": 1000,
+    "stormShards": 24,
+    "stormPerShard": 40,
+    "stormMerges": 39,
+    "stormFinalShards": 1,
+    "stormTotalKeys": 800
+  }
+}

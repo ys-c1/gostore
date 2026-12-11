@@ -1,0 +1,63 @@
+{
+  "task": "目标节点离线期间 1200 条写被记成提示，节点回来时提示全部过期，数据丢失",
+  "module": "internal/hint",
+  "generatedAt": "2026-12-12T07:52:23+08:00",
+  "goVersion": "go1.26.8",
+  "pass": true,
+  "checks": [
+    {
+      "id": "all_replayed_zero_loss",
+      "requirement": "时限内提示全部补送、丢失为 0",
+      "threshold": "丢失 = 0，重复 = 0",
+      "measured": "delivered=1200 failed=0 received=1200 distinct=1200 duplicates=0 expired=0 loss=0",
+      "value": 0,
+      "limit": 0,
+      "ok": true
+    },
+    {
+      "id": "replay_within_10s",
+      "requirement": "补送耗时 10 秒以内",
+      "threshold": "≤ 10.000 s（真实时钟）",
+      "measured": "delivered=1200 elapsed=0.528ms",
+      "value": 0.527764,
+      "limit": 10000,
+      "ok": true
+    },
+    {
+      "id": "resident_memory_32mb",
+      "requirement": "常驻内存 32MB 以内",
+      "threshold": "VmHWM ≤ 32768KB（干净子进程）",
+      "measured": "VmHWM=3724KB（父进程当前 3960KB）",
+      "value": 3813376,
+      "limit": 33554432,
+      "ok": true
+    },
+    {
+      "id": "concurrent_observation_consistent",
+      "requirement": "并发补送观测到的提示数一致",
+      "threshold": "快照不自洽次数 = 0；最终提示数 = 0；重复投递 = 0",
+      "measured": "snapshots=2568 inconsistent=0 observed=[0..784] final=0 received=1200 duplicates=0",
+      "value": 0,
+      "limit": 0,
+      "ok": true
+    },
+    {
+      "id": "exact_expiry_boundary",
+      "requirement": "时限恰好到期这一边界上不退化",
+      "threshold": "now==AtMs+TTL 判过期；边界点恰好到期条不送达、其余 1 条送达",
+      "measured": "table=true delivered=1 failed=0 expired=1",
+      "value": 0,
+      "limit": 0,
+      "ok": true
+    },
+    {
+      "id": "baseline_loss_reproduced",
+      "requirement": "事故可复现，且修复后零丢失",
+      "threshold": "朴素重打时间戳模型丢失 1200；逐条保留 AtMs 保留 1200",
+      "measured": "naive_restamped_expired=1200 fixed_pending=1200",
+      "value": 1200,
+      "limit": 1200,
+      "ok": true
+    }
+  ]
+}

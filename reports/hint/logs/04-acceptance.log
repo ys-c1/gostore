@@ -1,0 +1,7 @@
+hintverify: pass=true checks=6
+  [PASS] all_replayed_zero_loss — delivered=1200 failed=0 received=1200 distinct=1200 duplicates=0 expired=0 loss=0
+  [PASS] replay_within_10s — delivered=1200 elapsed=0.528ms
+  [PASS] resident_memory_32mb — VmHWM=3724KB（父进程当前 3960KB）
+  [PASS] concurrent_observation_consistent — snapshots=2568 inconsistent=0 observed=[0..784] final=0 received=1200 duplicates=0
+  [PASS] exact_expiry_boundary — table=true delivered=1 failed=0 expired=1
+  [PASS] baseline_loss_reproduced — naive_restamped_expired=1200 fixed_pending=1200

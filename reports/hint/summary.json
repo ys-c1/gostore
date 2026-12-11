@@ -1,0 +1,18 @@
+{
+  "uid": "reczz28kBH0VX7ZI",
+  "task": "目标节点离线期间的 1200 条写被记成提示，节点回来时提示全部过期，数据丢失",
+  "module": "internal/hint",
+  "baselineSha": "85a4c4cf5c156f45eb82451c2a8010c13d392bc6",
+  "verifier": "bash reports/hint/verify.sh",
+  "overall": "PASS",
+  "criteria": [
+    {"id": "all_replayed_zero_loss", "threshold": "丢失=0 且重复=0", "measured": "delivered=1200 loss=0 duplicates=0", "status": "PASS"},
+    {"id": "replay_within_10s", "threshold": "≤10s", "measured": "<1ms（真实时钟）", "status": "PASS"},
+    {"id": "resident_memory_32mb", "threshold": "VmHWM ≤32768KB", "measured": "干净子进程 VmHWM≈3856KB", "status": "PASS"},
+    {"id": "concurrent_observation_consistent", "threshold": "并发快照不自洽=0", "measured": "3304 次快照全部自洽，最终 0", "status": "PASS"},
+    {"id": "exact_expiry_boundary", "threshold": "now==AtMs+TTL 判过期", "measured": "边界表 3 点正确，恰好到期条不送达", "status": "PASS"},
+    {"id": "baseline_loss_reproduced", "threshold": "朴素实现丢 1200", "measured": "naive_restamped_expired=1200", "status": "PASS"}
+  ],
+  "logs": ["reports/hint/logs/01-vet.log","reports/hint/logs/02-go-test-all.log","reports/hint/logs/03-race.log","reports/hint/logs/04-acceptance.log","reports/hint/logs/05-bench.log"],
+  "report": "reports/hint/accept.json"
+}

@@ -1,0 +1,6 @@
+BenchmarkExpired-16        	1000000000	         0.1259 ns/op
+BenchmarkPending1200-16    	  653479	       533.6 ns/op
+BenchmarkQueueRecord-16    	  601238	       587.7 ns/op
+BenchmarkReplay1200-16     	    1893	    184633 ns/op
+PASS
+ok  	gostore/internal/hint	45.406s

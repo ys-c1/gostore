@@ -1,0 +1,43 @@
+leaseread acceptance verification @ 2026-12-12T06:14:42+08:00
+go version go1.26.8 linux/amd64
+Linux Linux 6.18.54.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct  6 19:13:07 UTC 2026 x86_64 GNU/Linux
+[PASS] gofmt 干净
+==================================================================
+[STEP] 01-vet: go vet ./internal/leaseread/
+==================================================================
+[PASS] 01-vet（日志 /home/ys/feedback/uidreczz28kB04xOyJV/reports/leaseread/logs/01-vet.log）
+==================================================================
+[STEP] 02-go-test-all: go test ./... -count=1
+==================================================================
+[PASS] 02-go-test-all（日志 /home/ys/feedback/uidreczz28kB04xOyJV/reports/leaseread/logs/02-go-test-all.log）
+    | ok  	gostore/internal/transfer	0.002s
+    | ok  	gostore/internal/vclock	0.002s
+    | ok  	gostore/internal/verify	0.002s
+    | ok  	gostore/internal/witness	0.002s
+    | ok  	gostore/internal/xcluster	0.002s
+==================================================================
+[STEP] 03-leaseread-acceptance-v: go test ./internal/leaseread/ -count=1 -v
+==================================================================
+[PASS] 03-leaseread-acceptance-v（日志 /home/ys/feedback/uidreczz28kB04xOyJV/reports/leaseread/logs/03-leaseread-acceptance-v.log）
+    | === RUN   TestAcceptanceResidentMemoryUnder8MB
+    |     memory_test.go:138: 干净进程内 300 键事故 workload 的 VmHWM=4292KB（限额 8192KB）；父进程当前 VmHWM=7552KB
+    | --- PASS: TestAcceptanceResidentMemoryUnder8MB (0.00s)
+    | PASS
+    | ok  	gostore/internal/leaseread	0.026s
+==================================================================
+[STEP] 04-race: env CGO_ENABLED=1 go test -race ./internal/leaseread/ -count=1
+==================================================================
+[PASS] 04-race（日志 /home/ys/feedback/uidreczz28kB04xOyJV/reports/leaseread/logs/04-race.log）
+    | ok  	gostore/internal/leaseread	1.122s
+==================================================================
+[STEP] 05-bench: go test ./internal/leaseread/ -run ^$ -bench BenchmarkReadable|BenchmarkValidAtNS|BenchmarkLocalCacheGate -benchtime=500000x -count=1
+==================================================================
+[PASS] 05-bench（日志 /home/ys/feedback/uidreczz28kB04xOyJV/reports/leaseread/logs/05-bench.log）
+    | BenchmarkReadable-16          	  500000	         0.1429 ns/op	       0 B/op	       0 allocs/op
+    | BenchmarkValidAtNS-16         	  500000	         0.1428 ns/op	       0 B/op	       0 allocs/op
+    | BenchmarkLocalCacheGate-16    	  500000	        13.43 ns/op	       0 B/op	       0 allocs/op
+    | PASS
+    | ok  	gostore/internal/leaseread	0.012s
+==================================================================
+ALL ACCEPTANCE STEPS PASSED @ 2026-12-12T06:14:45+08:00
+关键实测见 logs/03-leaseread-acceptance-v.log 与 logs/05-bench.log

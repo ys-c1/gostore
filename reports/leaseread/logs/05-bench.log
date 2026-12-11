@@ -1,0 +1,9 @@
+goos: linux
+goarch: amd64
+pkg: gostore/internal/leaseread
+cpu: 13th Gen Intel(R) Core(TM) i7-13620H
+BenchmarkReadable-16          	  500000	         0.1429 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidAtNS-16         	  500000	         0.1428 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLocalCacheGate-16    	  500000	        13.43 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	gostore/internal/leaseread	0.012s

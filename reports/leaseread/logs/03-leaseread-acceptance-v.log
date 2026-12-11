@@ -1,0 +1,67 @@
+=== RUN   TestBoundaryExactlyZeroRemaining
+=== RUN   TestBoundaryExactlyZeroRemaining/截止前1纳秒_还剩1ns
+=== RUN   TestBoundaryExactlyZeroRemaining/正好截止_剩0ns
+=== RUN   TestBoundaryExactlyZeroRemaining/截止后1纳秒
+=== RUN   TestBoundaryExactlyZeroRemaining/截止后1毫秒
+=== RUN   TestBoundaryExactlyZeroRemaining/截止时刻非法为0_当前也为0
+=== RUN   TestBoundaryExactlyZeroRemaining/截止时刻为负
+--- PASS: TestBoundaryExactlyZeroRemaining (0.00s)
+    --- PASS: TestBoundaryExactlyZeroRemaining/截止前1纳秒_还剩1ns (0.00s)
+    --- PASS: TestBoundaryExactlyZeroRemaining/正好截止_剩0ns (0.00s)
+    --- PASS: TestBoundaryExactlyZeroRemaining/截止后1纳秒 (0.00s)
+    --- PASS: TestBoundaryExactlyZeroRemaining/截止后1毫秒 (0.00s)
+    --- PASS: TestBoundaryExactlyZeroRemaining/截止时刻非法为0_当前也为0 (0.00s)
+    --- PASS: TestBoundaryExactlyZeroRemaining/截止时刻为负 (0.00s)
+=== RUN   TestCacheGateClosesAtExactBoundary
+--- PASS: TestCacheGateClosesAtExactBoundary (0.00s)
+=== RUN   TestRealClockExpiryFallsBackToSource
+--- PASS: TestRealClockExpiryFallsBackToSource (0.01s)
+=== RUN   TestAcceptanceConcurrentBoundaryVerdictConsistent
+=== RUN   TestAcceptanceConcurrentBoundaryVerdictConsistent/还剩1ns
+=== RUN   TestAcceptanceConcurrentBoundaryVerdictConsistent/正好剩0
+=== RUN   TestAcceptanceConcurrentBoundaryVerdictConsistent/已过1ns
+--- PASS: TestAcceptanceConcurrentBoundaryVerdictConsistent (0.00s)
+    --- PASS: TestAcceptanceConcurrentBoundaryVerdictConsistent/还剩1ns (0.00s)
+    --- PASS: TestAcceptanceConcurrentBoundaryVerdictConsistent/正好剩0 (0.00s)
+    --- PASS: TestAcceptanceConcurrentBoundaryVerdictConsistent/已过1ns (0.00s)
+=== RUN   TestAcceptanceConcurrentReadsAtBoundary
+    concurrency_test.go:125: 并发边界读：32 读者 × 4 轮 × 300 键，已删旧值 0、错误 0
+--- PASS: TestAcceptanceConcurrentReadsAtBoundary (0.00s)
+=== RUN   TestConcurrentReadDeleteStress
+    concurrency_test.go:198: 并发压力：8 读者 + 4 删除者，race 干净，收尾 64 键全部删除态
+--- PASS: TestConcurrentReadDeleteStress (0.00s)
+=== RUN   TestConcurrentStatsAndSweep
+--- PASS: TestConcurrentStatsAndSweep (0.00s)
+=== RUN   TestIncidentBaselineBuggyGateResurrects300
+    incident_test.go:85: 事故基线复现：宽松 +1ms 闸门在剩 0 边界放行 300/300 次，已删数据复活
+--- PASS: TestIncidentBaselineBuggyGateResurrects300 (0.00s)
+=== RUN   TestAcceptance300DeletedReadsZero
+    incident_test.go:144: 验收主场景：300 次边界读 -> 本地路径 0、回源 300、删除态 300、已删旧值 0
+--- PASS: TestAcceptance300DeletedReadsZero (0.00s)
+=== RUN   TestAcceptanceDeleteInvalidationInsideLastMillisecond
+    incident_test.go:198: 删除失效路径：300 键 × 3 个窗口时刻全部返回删除态，0 次旧值
+--- PASS: TestAcceptanceDeleteInvalidationInsideLastMillisecond (0.00s)
+=== RUN   TestTombstoneVersionGateBlocksStaleSource
+--- PASS: TestTombstoneVersionGateBlocksStaleSource (0.00s)
+=== RUN   TestNewerWriteCanReplaceTombstone
+--- PASS: TestNewerWriteCanReplaceTombstone (0.00s)
+=== RUN   TestInvalidateEvictsSlot
+--- PASS: TestInvalidateEvictsSlot (0.00s)
+=== RUN   TestAcceptanceJudgmentLatencyUnder50Microseconds
+    latency_test.go:36: Readable(ms) 单次均值 0.79 ns/op（门槛 50000ns）
+    latency_test.go:48: ValidAtNS 单次均值 0.57 ns/op（门槛 50000ns）
+    latency_test.go:66: LocalReadAt 闸门单次均值 13.18 ns/op（门槛 50000ns）
+    latency_test.go:80: ValidAtNS 最坏单次 123ns（数量级兜底 1ms）
+--- PASS: TestAcceptanceJudgmentLatencyUnder50Microseconds (0.01s)
+=== RUN   TestJudgmentZeroAlloc
+--- PASS: TestJudgmentZeroAlloc (0.00s)
+=== RUN   TestReadable
+--- PASS: TestReadable (0.00s)
+=== RUN   TestLrMemoryProbeChild
+    memory_test.go:93: 内存探针子进程入口
+--- SKIP: TestLrMemoryProbeChild (0.00s)
+=== RUN   TestAcceptanceResidentMemoryUnder8MB
+    memory_test.go:138: 干净进程内 300 键事故 workload 的 VmHWM=4292KB（限额 8192KB）；父进程当前 VmHWM=7552KB
+--- PASS: TestAcceptanceResidentMemoryUnder8MB (0.00s)
+PASS
+ok  	gostore/internal/leaseread	0.026s

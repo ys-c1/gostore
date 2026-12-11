@@ -1,0 +1,100 @@
+{
+  "uid": "reczz28kB04xOyJV",
+  "task": "本地读有效期最后 1 毫秒仍返回缓存旧值，300 次读到已删除键，数据复活",
+  "module": "internal/leaseread",
+  "baselineSha": "85a4c4cf5c156f45eb82451c2a8010c13d392bc6",
+  "verifiedAt": "2026-12-12T06:14:45+08:00",
+  "environment": {
+    "os": "Ubuntu 26.04 WSL2 (Linux 6.18.54.1-microsoft-standard-WSL2)",
+    "go": "go1.26.8 linux/amd64",
+    "gcc": "15.2.0",
+    "cpu": "13th Gen Intel Core i7-13620H, 16 cores"
+  },
+  "verifier": "bash reports/leaseread/verify.sh",
+  "overall": "PASS",
+  "criteria": [
+    {
+      "id": "expiry_stops_local_read",
+      "requirement": "有效期一过就不再走本地读",
+      "threshold": "now >= Until 时本地路径次数 = 0",
+      "measured": "300 个精确边界(now==Until)读全部 Local=false；LocalHits=0；SourceReads=300",
+      "tests": ["TestAcceptance300DeletedReadsZero", "TestCacheGateClosesAtExactBoundary", "TestBoundaryExactlyZeroRemaining"],
+      "status": "PASS"
+    },
+    {
+      "id": "zero_deleted_reads",
+      "requirement": "读到已删数据为 0（事故规模 300）",
+      "threshold": "已删旧值返回次数 = 0",
+      "measured": "修复主场景 stale=0/deleted=300；删除失效路径 300键x3时刻 bad=0；并发 32读者x4轮x300键 bad=0；事故基线在宽松+1ms 口径下复现 300/300 以证明测试检出力",
+      "tests": ["TestAcceptance300DeletedReadsZero", "TestAcceptanceDeleteInvalidationInsideLastMillisecond", "TestAcceptanceConcurrentReadsAtBoundary", "TestIncidentBaselineBuggyGateResurrects300", "TestTombstoneVersionGateBlocksStaleSource"],
+      "status": "PASS"
+    },
+    {
+      "id": "judgment_latency",
+      "requirement": "单次判断 0.05 毫秒以内",
+      "threshold": "50000 ns/op（批量均值硬门禁）",
+      "measured": "测试内均值 Readable 0.79 ns/op、ValidAtNS 0.57 ns/op、LocalReadAt 13.18 ns/op；benchmark(500000x) Readable 0.1429 ns、ValidAtNS 0.1428 ns、LocalCacheGate 13.43 ns，均 0 B/op 0 allocs/op；最坏单次兜底 < 1ms（实测 123ns）",
+      "tests": ["TestAcceptanceJudgmentLatencyUnder50Microseconds", "TestJudgmentZeroAlloc", "BenchmarkReadable", "BenchmarkValidAtNS", "BenchmarkLocalCacheGate"],
+      "evidenceLog": "logs/05-bench.log",
+      "status": "PASS"
+    },
+    {
+      "id": "resident_memory",
+      "requirement": "常驻内存 8MB 以内",
+      "threshold": "VmHWM <= 8388608 bytes (8192KB)",
+      "measured": "干净子进程运行 300 键全序列后 VmHWM=4292KB（约 4.19MiB，余量约 48%）；门禁通过子进程探针避免同包其它测试/-count 重复的峰值污染",
+      "tests": ["TestAcceptanceResidentMemoryUnder8MB", "TestLrMemoryProbeChild"],
+      "evidenceLog": "logs/03-leaseread-acceptance-v.log",
+      "status": "PASS"
+    },
+    {
+      "id": "concurrent_consistency",
+      "requirement": "并发读观测到的有效期状态一致",
+      "threshold": "并发判断不一致数 = 0；-race 无 DATA RACE",
+      "measured": "64 goroutine 屏障 x 3 个纳秒边界点 + 毫秒 999/1000 全部一致；32 读者并发边界读 0 旧值 0 错误；8 读者+4 删除者压力收尾 64 键全删除态；go test -race 包通过(1.12s)",
+      "tests": ["TestAcceptanceConcurrentBoundaryVerdictConsistent", "TestAcceptanceConcurrentReadsAtBoundary", "TestConcurrentReadDeleteStress", "TestConcurrentStatsAndSweep"],
+      "evidenceLog": "logs/04-race.log",
+      "status": "PASS"
+    },
+    {
+      "id": "exact_zero_remaining_boundary",
+      "requirement": "有效期正好剩 0 毫秒边界上不退化",
+      "threshold": "now==Until 严格判过期；相等点行为稳定",
+      "measured": "纳秒表 D-1=true / D=false / D+1=false；毫秒表 999=true / 1000=false / 1001=false；缓存闸门 D 关闭并回源得删除态；真实时钟 2ms TTL 冒烟通过",
+      "tests": ["TestBoundaryExactlyZeroRemaining", "TestCacheGateClosesAtExactBoundary", "TestRealClockExpiryFallsBackToSource"],
+      "status": "PASS"
+    },
+    {
+      "id": "regression",
+      "requirement": "全仓库测试与静态检查不回归",
+      "threshold": "go test ./... 全部 ok；go vet ./... 退出 0；gofmt 干净",
+      "measured": "41 个测试包全部 ok，无 FAIL；go vet ./... 退出 0；gofmt -l internal/leaseread/ 无输出；既有 TestReadable 未改动且通过",
+      "evidenceLog": "logs/02-go-test-all.log",
+      "status": "PASS"
+    }
+  ],
+  "files": {
+    "modified": ["internal/leaseread/leaseread.go"],
+    "added": [
+      "internal/leaseread/cache.go",
+      "internal/leaseread/helpers_test.go",
+      "internal/leaseread/boundary_test.go",
+      "internal/leaseread/incident_test.go",
+      "internal/leaseread/concurrency_test.go",
+      "internal/leaseread/latency_test.go",
+      "internal/leaseread/memory_test.go",
+      "reports/leaseread/verify.sh",
+      "reports/leaseread/README.md",
+      "reports/leaseread/summary.json"
+    ],
+    "unchangedExistingTest": "internal/leaseread/leaseread_test.go"
+  },
+  "logs": [
+    "reports/leaseread/logs/verify.log",
+    "reports/leaseread/logs/01-vet.log",
+    "reports/leaseread/logs/02-go-test-all.log",
+    "reports/leaseread/logs/03-leaseread-acceptance-v.log",
+    "reports/leaseread/logs/04-race.log",
+    "reports/leaseread/logs/05-bench.log"
+  ]
+}

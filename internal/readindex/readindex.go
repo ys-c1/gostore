@@ -3,8 +3,8 @@ package readindex
 
 // Request 是一次读请求。
 type Request struct {
-	ReadIndex  int
-	Applied    int
+	ReadIndex int
+	Applied   int
 }
 
 // Linearizable 判断能否在本地返回：已应用位置不小于读索引。

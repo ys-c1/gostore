@@ -1,0 +1,12 @@
+goos: linux
+goarch: amd64
+pkg: gostore/internal/witness
+cpu: 13th Gen Intel(R) Core(TM) i7-13620H
+BenchmarkCountIncident-16        	467011921	         2.767 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCountIncident-16        	438956947	         2.597 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCountIncident-16        	472019018	         2.643 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCountLargeCluster-16    	100000000	        10.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCountLargeCluster-16    	100000000	        10.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCountLargeCluster-16    	100000000	        10.47 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	gostore/internal/witness	7.630s

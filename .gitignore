@@ -1,0 +1,5 @@
+# 验收驱动构建产物
+/bin/
+# 验收脚本可能使用的本地 WAL 数据目录
+/.acceptance-data/
+*.tmp

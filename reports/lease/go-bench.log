@@ -1,0 +1,10 @@
+goos: linux
+goarch: amd64
+pkg: gostore/internal/leaderlease
+cpu: 13th Gen Intel(R) Core(TM) i7-13620H
+BenchmarkAdmitValid-16             	21467054	        11.16 ns/op
+BenchmarkAdmitExpired-16           	21917862	        11.09 ns/op
+BenchmarkStoreWriteContended-16    	  574536	       428.7 ns/op
+BenchmarkSnapshot-16               	 9417498	        25.48 ns/op
+PASS
+ok  	gostore/internal/leaderlease	1.038s

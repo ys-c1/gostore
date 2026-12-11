@@ -1,0 +1,48 @@
+{
+  "gates": {
+    "concurrent_index_consistent": {
+      "actual": "不同索引=1200/1200，重复/空洞=0，最终长度=1200，观察者采样=2225 次、倒退=0，快照连续=true",
+      "gate": "返回索引恰为 1..1200 各一次；最终日志长度 1200；观察者水位无倒退；周期快照索引连续",
+      "pass": true
+    },
+    "corrected_replay_converges": {
+      "actual": "纠偏结论=accept，跟随者收敛=true，rogue 长度=1500 match=1500，commit=1500；领导结算计数：accepted=4 rejected=1",
+      "gate": "纠偏交换结论=accept；跟随者 1500 条与领导逐条一致；match=1500；集群提交水位保持 1500",
+      "pass": true
+    },
+    "incident_baseline_exact_300": {
+      "actual": "旧链路接受=true，严格匹配在 1200 判否=true，跟随者 1200 任期=2；覆盖=300 条（[1201..1500]），区间精确=true；冲突点 1200 被替换=true",
+      "gate": "旧受理谓词接受坏应答；严格匹配器在 1200 判否（跟随者任期 2）；被覆盖索引恰好 1201..1500 共 300 个，且载荷变为 rogue",
+      "pass": true
+    },
+    "index_zero_boundary": {
+      "actual": "✓ 纯 Match(nil,0,0)=\u003etrue/wanttrue；✓ 纯 Match(leader1500,0,0)=\u003etrue/wanttrue；✓ 纯 Match(leader1500,0,1)=\u003efalse/wantfalse；✓ 纯 Match(leader1500,0,3)=\u003efalse/wantfalse；✓ 领导日志 Match(1200,3)=\u003etrue/wanttrue；✓ 领导日志 Match(1200,2)=\u003efalse/wantfalse；✓ 分叉日志 Match(1200,2)=\u003etrue/wanttrue；✓ 领导日志 Match(1500,3)=\u003etrue/wanttrue；✓ 领导日志 Match(1501,3) 缺失=\u003efalse/wantfalse；✓ 负索引 Match(-1,0)=\u003efalse/wantfalse；✓ 空 Log CheckAnchor(0,0)=\u003etrue/wanttrue；✓ 空 Log CheckAnchor(0,2)=\u003efalse/wantfalse；✓ 空日志首条索引=1；骨架 LastIndex(nil)=-1",
+      "gate": "PrevLogIndex=0 为空前缀锚点，仅 PrevTerm=0 匹配；空日志可从索引 1 正常追加；负索引/缺失索引判否；骨架 LastIndex(nil)=-1 不变",
+      "pass": true
+    },
+    "match_latency_100us": {
+      "actual": "样本=30000（3 轮 x10000）p50=41ns p95=43ns p99=48ns max=40.578µs；命中样本=15000",
+      "gate": "1500 条日志上 CheckAnchor 共 30000 样本，p99 \u003c= 100µs（O(1) 直查、零分配）",
+      "pass": true
+    },
+    "resident_memory_16mib": {
+      "actual": "VmHWM=7.14MiB VmRSS=4.39MiB HeapAlloc=0.382MiB HeapSys=11.41MiB（上限 16MiB）",
+      "gate": "Linux /proc/self/status VmHWM 峰值 \u003c= 16MiB（门禁在全部场景与并发压测之后测量）",
+      "pass": true
+    },
+    "term_mismatch_rejected": {
+      "actual": "事故坏应答结论=reject_failure（冲突点=1200 冲突任期=2），结算后 match=0 next=1200；伪装成功错任期应答结论=reject_anchor_mismatch、match=0",
+      "gate": "坏应答结论=reject_failure；matchIndex 不推进（=0）；nextIndex 回退到 1200；伪装 Success 的错任期应答=reject_anchor_mismatch",
+      "pass": true
+    },
+    "zero_committed_overwrite": {
+      "actual": "后缀核对=300 条，覆盖索引=[]；任期全部为 3=true；提交保护拦截=true（logmatch: 拒绝截断已提交前缀: 截断起点 1200 \u003c= 提交水位 1500）；commit=1500 领导日志长度=1500",
+      "gate": "修复回放后索引 1201..1500 任期=3 且载荷与 Golden 逐字节一致；对 1200 的截断被 ErrCommittedProtected 拒绝；commit 保持 1500",
+      "pass": true
+    }
+  },
+  "generatedAt": "2026-12-12T06:20:51+08:00",
+  "goVersion": "go1.26.8",
+  "overall_pass": true,
+  "title": "日志匹配任期不符事故验收报告（索引 1200 / 300 条已提交记录）"
+}

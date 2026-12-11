@@ -1,0 +1,11 @@
+goos: linux
+goarch: amd64
+pkg: gostore/internal/logmatch
+cpu: 13th Gen Intel(R) Core(TM) i7-13620H
+BenchmarkCheckAnchor-16          	 8162300	        28.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheckAnchorMatch-16     	 9475431	        25.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMatchZeroBoundary-16    	306105589	         0.8122 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMatchScanMissing-16     	203650045	         1.161 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHandleAckReject-16      	 7179883	        31.66 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	gostore/internal/logmatch	1.500s

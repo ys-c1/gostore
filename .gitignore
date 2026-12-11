@@ -1,0 +1,6 @@
+# 本地构建的验收驱动与演示二进制
+/bin/
+# Go 测试/覆盖率产物
+*.test
+*.out
+coverage.txt

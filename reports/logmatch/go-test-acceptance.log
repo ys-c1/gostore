@@ -1,0 +1,24 @@
+=== RUN   TestAcceptance_IndexZeroBoundary
+--- PASS: TestAcceptance_IndexZeroBoundary (0.00s)
+=== RUN   TestAcceptance_TermMismatchAt1200Rejected
+--- PASS: TestAcceptance_TermMismatchAt1200Rejected (0.00s)
+=== RUN   TestAcceptance_ZeroCommittedOverwrite
+--- PASS: TestAcceptance_ZeroCommittedOverwrite (0.00s)
+=== RUN   TestAcceptance_FixedReplayConverges
+--- PASS: TestAcceptance_FixedReplayConverges (0.00s)
+=== RUN   TestAcceptance_QuorumBoundaryMatrix
+--- PASS: TestAcceptance_QuorumBoundaryMatrix (0.00s)
+=== RUN   TestAcceptance_AckTermAndRangeRules
+--- PASS: TestAcceptance_AckTermAndRangeRules (0.00s)
+=== RUN   TestAcceptance_TruncateProtectionMatrix
+--- PASS: TestAcceptance_TruncateProtectionMatrix (0.00s)
+=== RUN   TestAcceptance_MatchLatency
+    acceptance_test.go:389: CheckAnchor n=20000 p50=44ns p95=56ns p99=63ns（门禁 p99 <= 100µs）
+--- PASS: TestAcceptance_MatchLatency (0.00s)
+=== RUN   TestAcceptance_ConcurrentAppendIndexes
+    acceptance_test.go:406: 并发追加一致：16 生产者 x75 = 1200 索引；不同索引=1200 重复/空洞=0；观察者采样 65 次、倒退 0；快照连续=true
+--- PASS: TestAcceptance_ConcurrentAppendIndexes (0.00s)
+=== RUN   TestAcceptance_ConcurrentReadersDuringAppend
+--- PASS: TestAcceptance_ConcurrentReadersDuringAppend (0.10s)
+PASS
+ok  	gostore/internal/logmatch	0.114s

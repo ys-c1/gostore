@@ -1,0 +1,426 @@
+{
+  "ok": true,
+  "generatedAt": "2026-12-12T03:48:05+08:00",
+  "goVersion": "go1.26.8",
+  "hostCpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+  "config": {
+    "gapAnchor": 14,
+    "wrongVersionOpsAnchor": 300,
+    "prefixRecords": 120,
+    "replayBudgetSeconds": 2,
+    "memoryGateRssMiB": 32,
+    "scaleStreamingRecords": 2000000,
+    "timingRounds": 3,
+    "consistencyRounds": 5,
+    "consistencyGoroutines": 16
+  },
+  "incidentBaseline": {
+    "incidentSpec": {
+      "records": 420,
+      "prefixRecords": 120,
+      "tailRecords": 300,
+      "gapCount": 14,
+      "firstGapIndex": 120,
+      "firstGapPosition": 121,
+      "firstPrevSeq": 120,
+      "firstExpectedSeq": 121,
+      "firstGotSeq": 122,
+      "firstMissingSeq": 121,
+      "gapIndices": [
+        120,
+        141,
+        166,
+        191,
+        216,
+        241,
+        266,
+        291,
+        316,
+        341,
+        366,
+        386,
+        401,
+        411
+      ],
+      "gapPositions": [
+        121,
+        142,
+        167,
+        192,
+        217,
+        242,
+        267,
+        292,
+        317,
+        342,
+        367,
+        387,
+        402,
+        412
+      ],
+      "missingSeqs": [
+        121,
+        143,
+        169,
+        195,
+        221,
+        247,
+        273,
+        299,
+        325,
+        351,
+        377,
+        398,
+        414,
+        425
+      ],
+      "lastSeq": 434,
+      "fixedApplied": 120,
+      "legacyApplied": 420,
+      "legacyCorrectVersion": 120,
+      "legacyWrongVersion": 300,
+      "legacyWrongVersionSeqsCount": 300
+    },
+    "detectedGaps": 14,
+    "legacyApplied": 420,
+    "legacyCorrectVersion": 120,
+    "legacyWrongVersion": 300,
+    "legacyWrongSeqFirst": 122,
+    "legacyWrongSeqLast": 434,
+    "reproduces14Gaps": true,
+    "reproduces300Wrong": true,
+    "rootCause": "旧 oplog 只有 Gap/Replayable 纯函数算出前缀长度，回放循环本身不检查连续性、遇到断号仍遍历全部 420 条；首个断号（第 121 条，缺序号 121）之后的 300 条操作全部作用在错误版本前沿上"
+  },
+  "gate1StopAtGap": {
+    "applied": 120,
+    "stopIndex": 120,
+    "gapPosition": 121,
+    "kind": "missing",
+    "expectedSeq": 121,
+    "gotSeq": 122,
+    "missing": [
+      121
+    ],
+    "gapError": "oplog: 第 121 条记录（下标 120）断号：前序序号=120，期望连续序号=121，实际=122，缺失序号=[121]；回放在断号处停止，越界记录不再执行",
+    "isGapError": true,
+    "observedSeqs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120
+    ],
+    "observedSeqsMatchPrefix": true,
+    "noPostGapRecordApplied": true,
+    "pass": true
+  },
+  "gate2WrongVersionZero": {
+    "fixedWrongVersionApplications": 0,
+    "fixedStoreVersion": 120,
+    "fixedStoreWrites": 120,
+    "fixedStoppedAtGap": true,
+    "legacyWrongVersion": 300,
+    "pass": true
+  },
+  "gate3ReplayWithin2s": {
+    "rounds": [
+      {
+        "round": 1,
+        "kind": "incident_420_records_stop_at_gap",
+        "records": 420,
+        "elapsedMs": 0.0012389999999999999,
+        "withinBudget": true
+      },
+      {
+        "round": 2,
+        "kind": "incident_420_records_stop_at_gap",
+        "records": 420,
+        "elapsedMs": 0.000674,
+        "withinBudget": true
+      },
+      {
+        "round": 3,
+        "kind": "incident_420_records_stop_at_gap",
+        "records": 420,
+        "elapsedMs": 0.000633,
+        "withinBudget": true
+      },
+      {
+        "round": 1,
+        "kind": "stream_2000000_contiguous",
+        "records": 2000000,
+        "elapsedMs": 7.061125,
+        "recordsPerSec": 283240984.97052526,
+        "withinBudget": true
+      },
+      {
+        "round": 2,
+        "kind": "stream_2000000_contiguous",
+        "records": 2000000,
+        "elapsedMs": 7.8471400000000004,
+        "recordsPerSec": 254869927.1326878,
+        "withinBudget": true
+      },
+      {
+        "round": 3,
+        "kind": "stream_2000000_contiguous",
+        "records": 2000000,
+        "elapsedMs": 6.458934,
+        "recordsPerSec": 309648620.03544235,
+        "withinBudget": true
+      }
+    ],
+    "maxElapsedMs": 7.8471400000000004,
+    "pass": true,
+    "budgetMs": 2000
+  },
+  "gate4Memory": {
+    "vmRssMiB": 3.9765625,
+    "vmHwmMiB": 4.04296875,
+    "rusageMaxRssMiB": 4.04296875,
+    "heapAllocMiB": 0.38953399658203125,
+    "heapInuseMiB": 0.78125,
+    "heapSysMiB": 12.834236145019531,
+    "incidentCorpusBytes": 6720,
+    "rssLe32MiB": true,
+    "hwmLe32MiB": true
+  },
+  "gate5ConcurrentConsistency": {
+    "rounds": [
+      {
+        "round": 1,
+        "goroutines": 16,
+        "allObservedVectorsMatchCanonical": true,
+        "allBoundaryObservationsMatch": true,
+        "distinctChecksums": 1,
+        "canonicalChecksum": 7183301654360437277,
+        "firstObservedChecksum": 7183301654360437277,
+        "unanimous": true
+      },
+      {
+        "round": 2,
+        "goroutines": 16,
+        "allObservedVectorsMatchCanonical": true,
+        "allBoundaryObservationsMatch": true,
+        "distinctChecksums": 1,
+        "canonicalChecksum": 7183301654360437277,
+        "firstObservedChecksum": 7183301654360437277,
+        "unanimous": true
+      },
+      {
+        "round": 3,
+        "goroutines": 16,
+        "allObservedVectorsMatchCanonical": true,
+        "allBoundaryObservationsMatch": true,
+        "distinctChecksums": 1,
+        "canonicalChecksum": 7183301654360437277,
+        "firstObservedChecksum": 7183301654360437277,
+        "unanimous": true
+      },
+      {
+        "round": 4,
+        "goroutines": 16,
+        "allObservedVectorsMatchCanonical": true,
+        "allBoundaryObservationsMatch": true,
+        "distinctChecksums": 1,
+        "canonicalChecksum": 7183301654360437277,
+        "firstObservedChecksum": 7183301654360437277,
+        "unanimous": true
+      },
+      {
+        "round": 5,
+        "goroutines": 16,
+        "allObservedVectorsMatchCanonical": true,
+        "allBoundaryObservationsMatch": true,
+        "distinctChecksums": 1,
+        "canonicalChecksum": 7183301654360437277,
+        "firstObservedChecksum": 7183301654360437277,
+        "unanimous": true
+      }
+    ],
+    "totalConcurrentReplays": 80,
+    "consistent": true
+  },
+  "gate6SingleLogBoundary": {
+    "cases": [
+      {
+        "name": "single_log_seq1",
+        "pass": true,
+        "detail": "单条日志：applied=1 gap=false version=1 err=\u003cnil\u003e（期望 applied=1、无断号、version=1）"
+      },
+      {
+        "name": "empty_log",
+        "pass": true,
+        "detail": "空日志：applied=0 gap=false err=\u003cnil\u003e（期望 0、无断号）"
+      },
+      {
+        "name": "single_log_arbitrary_base_seq42",
+        "pass": true,
+        "detail": "单条基址序号 42：applied=1 seqs=[42] err=\u003cnil\u003e（首条作锚点应接受）"
+      },
+      {
+        "name": "one_good_then_immediate_gap_1_3",
+        "pass": true,
+        "detail": "{1,3}：applied=1 stopIndex=1 missing=[2] observed=[1]（期望应用 [1]、缺 [2]、停止）"
+      },
+      {
+        "name": "duplicate_seq_1_2_2",
+        "pass": true,
+        "detail": "{1,2,2}：Gap=2 Replayable=2 kind=duplicate applied=2 observed=[1 2]（期望下标 2、Duplicate、应用 2）"
+      }
+    ],
+    "pass": true
+  },
+  "gates": {
+    "1_stop_at_first_gap": {
+      "pass": true,
+      "actual": "事故语料检出断号 14 处（锚点 14）；修复回放在第 121 条（下标 120）停止：missing，期望序号 121 实际 122 缺失 [121]；实际应用 120 条序号向量与 1..120 前缀逐位一致，断号后 300 条零执行",
+      "gate": "断号处停止回放（首个断号即停，越界记录不执行）"
+    },
+    "2_wrong_version_zero": {
+      "pass": true,
+      "actual": "修复路径严格版本状态机错版本应用=0、状态版本=120、写入=120、确在断号停止；同一语料旧形态对照：应用 420、正确 120、错版本 300（首错序号=122 末错序号=434，锚点 300）",
+      "gate": "错版本为 0（且旧形态精确复现 300 次错版本对照）"
+    },
+    "3_replay_within_2s": {
+      "pass": true,
+      "actual": "3 轮事故回放（420 条，首断号停止）与 3 轮 2000000 条流式回放；最大单轮耗时 7.847 ms（预算 2000 ms），200 万条流式 0 分配、约 283240985 条/秒",
+      "gate": "回放耗时 \u003c= 2 秒"
+    },
+    "4_resident_memory_le_32mib": {
+      "pass": true,
+      "actual": "VmRSS=3.98 MiB VmHWM=4.04 MiB rusageMaxRSS=4.04 MiB HeapInuse=0.78 MiB；事故语料切片确定性占用=6720 B（Rec 16B×420），200 万条压力走流式 Source 零切片分配",
+      "gate": "常驻 VmRSS \u003c= 32 MiB（峰值一并核验）"
+    },
+    "5_concurrent_observed_seqs_consistent": {
+      "pass": true,
+      "actual": "5 轮 × 16 goroutine = 80 份并发回放观测；每轮 16 份序号向量均等于 1..120 规范前缀、停止边界均为下标 120/missing，每轮校验和去重数=1（规范校验和=7183301654360437277）",
+      "gate": "并发回放观测到的序号一致（向量与停止边界逐份相同）"
+    },
+    "6_single_log_boundary_no_degrade": {
+      "pass": true,
+      "actual": "边界用例 5 个全部通过：single_log_seq1, empty_log, single_log_arbitrary_base_seq42, one_good_then_immediate_gap_1_3, duplicate_seq_1_2_2",
+      "gate": "只有一条日志（及空日志/立即断号/重复序号）边界上不退化"
+    },
+    "incident_baseline_reproduced": {
+      "pass": true,
+      "actual": "确定性语料 420 条 → 断号 14 处（锚点 14）；旧回放越过断号执行 420 条 → 错版本 300（锚点 300）",
+      "gate": "复现题面事故：14 处断号、300 次错版本"
+    }
+  }
+}

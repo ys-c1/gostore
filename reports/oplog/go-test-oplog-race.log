@@ -1,0 +1,20 @@
+=== RUN   TestAcceptance_IncidentAnchors
+--- PASS: TestAcceptance_IncidentAnchors (0.00s)
+=== RUN   TestAcceptance_Gate1_StopAtFirstGap
+--- PASS: TestAcceptance_Gate1_StopAtFirstGap (0.00s)
+=== RUN   TestAcceptance_Gate2_ZeroWrongVersion
+--- PASS: TestAcceptance_Gate2_ZeroWrongVersion (0.00s)
+=== RUN   TestAcceptance_Gate3_ReplayBudget
+--- PASS: TestAcceptance_Gate3_ReplayBudget (0.01s)
+=== RUN   TestAcceptance_Gate5_ConcurrentObservedSeqs
+--- PASS: TestAcceptance_Gate5_ConcurrentObservedSeqs (0.01s)
+=== RUN   TestAcceptance_Gate6_SingleRecordBoundary
+--- PASS: TestAcceptance_Gate6_SingleRecordBoundary (0.00s)
+=== RUN   TestReplay_ContextAndApplyError
+--- PASS: TestReplay_ContextAndApplyError (0.00s)
+=== RUN   TestGaps_Kinds
+--- PASS: TestGaps_Kinds (0.00s)
+=== RUN   TestOplog
+--- PASS: TestOplog (0.00s)
+PASS
+ok  	gostore/internal/oplog	1.035s

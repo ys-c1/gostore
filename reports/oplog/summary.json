@@ -1,0 +1,43 @@
+{
+  "overall_pass": true,
+  "generatedAt": "2026-12-12T03:48:05+08:00",
+  "gates": {
+    "1_stop_at_first_gap": {
+      "pass": true,
+      "actual": "事故语料检出断号 14 处（锚点 14）；修复回放在第 121 条（下标 120）停止：missing，期望序号 121 实际 122 缺失 [121]；实际应用 120 条序号向量与 1..120 前缀逐位一致，断号后 300 条零执行",
+      "gate": "断号处停止回放（首个断号即停，越界记录不执行）"
+    },
+    "2_wrong_version_zero": {
+      "pass": true,
+      "actual": "修复路径严格版本状态机错版本应用=0、状态版本=120、写入=120、确在断号停止；同一语料旧形态对照：应用 420、正确 120、错版本 300（首错序号=122 末错序号=434，锚点 300）",
+      "gate": "错版本为 0（且旧形态精确复现 300 次错版本对照）"
+    },
+    "3_replay_within_2s": {
+      "pass": true,
+      "actual": "3 轮事故回放（420 条，首断号停止）与 3 轮 2000000 条流式回放；最大单轮耗时 7.847 ms（预算 2000 ms），200 万条流式 0 分配、约 283240985 条/秒",
+      "gate": "回放耗时 \u003c= 2 秒"
+    },
+    "4_resident_memory_le_32mib": {
+      "pass": true,
+      "actual": "VmRSS=3.98 MiB VmHWM=4.04 MiB rusageMaxRSS=4.04 MiB HeapInuse=0.78 MiB；事故语料切片确定性占用=6720 B（Rec 16B×420），200 万条压力走流式 Source 零切片分配",
+      "gate": "常驻 VmRSS \u003c= 32 MiB（峰值一并核验）"
+    },
+    "5_concurrent_observed_seqs_consistent": {
+      "pass": true,
+      "actual": "5 轮 × 16 goroutine = 80 份并发回放观测；每轮 16 份序号向量均等于 1..120 规范前缀、停止边界均为下标 120/missing，每轮校验和去重数=1（规范校验和=7183301654360437277）",
+      "gate": "并发回放观测到的序号一致（向量与停止边界逐份相同）"
+    },
+    "6_single_log_boundary_no_degrade": {
+      "pass": true,
+      "actual": "边界用例 5 个全部通过：single_log_seq1, empty_log, single_log_arbitrary_base_seq42, one_good_then_immediate_gap_1_3, duplicate_seq_1_2_2",
+      "gate": "只有一条日志（及空日志/立即断号/重复序号）边界上不退化"
+    },
+    "incident_baseline_reproduced": {
+      "pass": true,
+      "actual": "确定性语料 420 条 → 断号 14 处（锚点 14）；旧回放越过断号执行 420 条 → 错版本 300（锚点 300）",
+      "gate": "复现题面事故：14 处断号、300 次错版本"
+    }
+  },
+  "vmRssMiB": 3.9765625,
+  "maxReplayElapsedMs": 7.8471400000000004
+}

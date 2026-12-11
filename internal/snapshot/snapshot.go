@@ -3,9 +3,9 @@ package snapshot
 
 // Meta 是快照元信息。
 type Meta struct {
-	Index  int
-	Term   int
-	Bytes  int
+	Index int
+	Term  int
+	Bytes int
 }
 
 // Chunks 返回按块大小切分的块数。

@@ -1,0 +1,194 @@
+{
+  "uid": "reczz28kBH0VYgI3",
+  "overall_pass": true,
+  "gates": {
+    "legacy_incident_reproduced": {
+      "pass": true,
+      "name": "事故对照复现：旧逻辑 10s 切换、1200 请求失败、5 次切回抖动",
+      "detail": "LegacyRouter 首次切换@10000ms（阈值 10000）；1200 个请求客户端失败=1200；恢复序列切回=5（主备切换 5）"
+    },
+    "fixed_switch_within_3s": {
+      "pass": true,
+      "name": "修复后故障切换在 3 秒内完成",
+      "detail": "DefaultPolicy（100ms 探测、连续 2 次失败）下首次切换@100ms，相对 3000ms 门限余量 30 倍；健康驱动切换计数=1"
+    },
+    "fixed_zero_failed_requests": {
+      "pass": true,
+      "name": "同一 1200 请求负载下客户端可见失败为 0",
+      "detail": "1200 请求全部成功（含透明重试）：节点尝试失败=1 次被备份重试吸收=1 次；客户端失败=0；旧路径同负载失败=1200"
+    },
+    "fixed_failback_at_most_1": {
+      "pass": true,
+      "name": "恢复抖动序列下切回次数不超过 1",
+      "detail": "5 个被打断的假恢复窗口（各 1500ms < 2000ms 稳定窗口）全部被迟滞吸收；最终稳定恢复后唯一一次切回@67500ms；对照旧逻辑切回=5"
+    },
+    "zero_duration_boundary": {
+      "pass": true,
+      "name": "故障持续时间为 0 的边界上不切换、不失败、不退化",
+      "detail": "零长度区间[1000,1000)与同一毫秒失败/恢复观测均未触发迁移；60 个边界请求客户端失败=0"
+    },
+    "concurrent_counts_consistent": {
+      "pass": true,
+      "name": "并发故障观测下切换计数一致且零失败",
+      "detail": "32 协程 3200 请求 + 8 观测者：客户端失败=0，观测不一致=0，终态快照全部一致=true；计数 failover=1/failback=1；实测切换=1ms、迟滞切回=225ms"
+    },
+    "decision_latency_sanity": {
+      "pass": true,
+      "name": "切换谓词决策为纳秒级纯内存操作",
+      "detail": "Switch 采样 50000 次：p50=18ns p99=31ns max=8222ns mean=18.5ns"
+    },
+    "resident_memory_16mb": {
+      "pass": true,
+      "name": "驱动进程峰值常驻内存 VmHWM ≤ 16MiB",
+      "detail": "VmRSS=5.73MiB VmHWM=5.73MiB（上限 16MiB）HeapAlloc=0.43MiB"
+    }
+  },
+  "incident": {
+    "timeline": {
+      "name": "node-failover-incident",
+      "probeIntervalMs": 100,
+      "endMs": 72000,
+      "episodes": [
+        {
+          "name": "main-outage",
+          "startMs": 0,
+          "endMs": 12000
+        },
+        {
+          "name": "recovery-flap-1",
+          "startMs": 13000,
+          "endMs": 25000
+        },
+        {
+          "name": "recovery-flap-2",
+          "startMs": 26500,
+          "endMs": 38500
+        },
+        {
+          "name": "recovery-flap-3",
+          "startMs": 40000,
+          "endMs": 52000
+        },
+        {
+          "name": "recovery-flap-4",
+          "startMs": 53500,
+          "endMs": 65500
+        }
+      ]
+    },
+    "legacySwitchAtMs": 10000,
+    "legacyFailovers": 5,
+    "legacyFailbacks": 5,
+    "legacyWave": {
+      "requests": 1200,
+      "clientFailures": 1200,
+      "attemptFailures": 0,
+      "retriedSuccesses": 0,
+      "servedOk": 0
+    },
+    "fixedHealth": {
+      "activeNode": 0,
+      "state": 0,
+      "failovers": 1,
+      "failbacks": 1,
+      "totalSwitches": 2,
+      "requestsServed": 0,
+      "clientFailures": 0,
+      "attemptFailures": 0,
+      "retriedSuccesses": 0,
+      "probeFailures": 600,
+      "probeSuccesses": 121,
+      "failoverAtMs": 100,
+      "failbackAtMs": 67500
+    },
+    "fixedSwitchDelayMs": 100,
+    "fixedWave": {
+      "activeNode": 0,
+      "state": 0,
+      "failovers": 1,
+      "failbacks": 1,
+      "totalSwitches": 2,
+      "requestsServed": 1200,
+      "clientFailures": 0,
+      "attemptFailures": 1,
+      "retriedSuccesses": 1,
+      "probeFailures": 600,
+      "probeSuccesses": 121,
+      "failoverAtMs": 0,
+      "failbackAtMs": 67500
+    },
+    "fixedWaveSummary": {
+      "requests": 1200,
+      "clientFailures": 0,
+      "attemptFailures": 1,
+      "retriedSuccesses": 1,
+      "servedOk": 1200
+    }
+  },
+  "boundary": {
+    "timeline": {
+      "name": "zero-duration-fault-boundary",
+      "probeIntervalMs": 100,
+      "endMs": 3000,
+      "episodes": [
+        {
+          "name": "zero-length-blip",
+          "startMs": 1000,
+          "endMs": 1000
+        }
+      ]
+    },
+    "requests": 60,
+    "clientFailures": 0,
+    "failovers": 0,
+    "failbacks": 0,
+    "transitions": [],
+    "sameTimestampNoSwitch": true
+  },
+  "concurrent": {
+    "workers": 32,
+    "requestsPerWorker": 100,
+    "requests": 3200,
+    "clientFailures": 0,
+    "retriedSuccesses": 2,
+    "attemptFailures": 2,
+    "observers": 8,
+    "observerMismatches": 0,
+    "observerFinalMatch": true,
+    "final": {
+      "activeNode": 0,
+      "state": 0,
+      "failovers": 1,
+      "failbacks": 1,
+      "totalSwitches": 2,
+      "requestsServed": 3200,
+      "clientFailures": 0,
+      "attemptFailures": 2,
+      "retriedSuccesses": 2,
+      "probeFailures": 13,
+      "probeSuccesses": 11,
+      "failoverAtMs": 1797025978809,
+      "failbackAtMs": 1797025979334
+    },
+    "liveDetectMs": 1,
+    "liveFailbackMs": 225,
+    "detectWithinDeadline": true,
+    "failbackCountOK": true
+  },
+  "switchLatency": {
+    "samples": 50000,
+    "minNs": 16,
+    "p50Ns": 18,
+    "p95Ns": 19,
+    "p99Ns": 31,
+    "maxNs": 8222,
+    "meanNs": 18.49358
+  },
+  "memory": {
+    "rssBytes": 6012928,
+    "hwmBytes": 6012928,
+    "limitBytes": 16777216,
+    "heapAllocBytes": 454408,
+    "heapSysBytes": 11468800
+  }
+}

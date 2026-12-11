@@ -3,9 +3,9 @@ package transfer
 
 // State 是转移状态。
 type State struct {
-	Leader   int
-	Target   int
-	Acked    bool
+	Leader    int
+	Target    int
+	Acked     bool
 	TimeoutMs int
 }
 

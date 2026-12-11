@@ -3,9 +3,9 @@ package tomb
 
 // Record 是一条记录。
 type Record struct {
-	Key      string
-	Deleted  bool
-	Version  int
+	Key     string
+	Deleted bool
+	Version int
 }
 
 // Merge 合并两条记录：版本大者胜，同版本删除优先。

@@ -1,0 +1,31 @@
+=== RUN   TestSwitchPredicateBoundary
+--- PASS: TestSwitchPredicateBoundary (0.00s)
+=== RUN   TestIncidentLegacyReproducesReportedNumbers
+    acceptance_test.go:81: 对照复现：切换@10000ms，失败请求=1200/1200，切回=5，主备切换=5
+--- PASS: TestIncidentLegacyReproducesReportedNumbers (0.00s)
+=== RUN   TestFixedFailoverMeetsAllGates
+    acceptance_test.go:135: 修复达标：切换时延=100ms（门限 3000）；1200 请求客户端失败=0，节点尝试失败=1 被重试吸收=1；切回=1（旧模型=5）
+--- PASS: TestFixedFailoverMeetsAllGates (0.00s)
+=== RUN   TestZeroDurationFaultBoundary
+--- PASS: TestZeroDurationFaultBoundary (0.00s)
+=== RUN   TestSubThresholdFlapAbsorbed
+--- PASS: TestSubThresholdFlapAbsorbed (0.00s)
+=== RUN   TestConcurrentFaultObservationsConsistent
+    acceptance_test.go:213: 并发风暴：requests=3200 clientFailures=0 retried=1 attemptFailures=1；观测者=8 不一致=0 最终一致=true；实测切换=1ms 切回=200ms；final={ActiveNode:0 State:0 Failovers:1 Failbacks:1 TotalSwitches:2 RequestsServed:3200 ClientFailures:0 AttemptFailures:1 RetriedSuccesses:1 ProbeFailures:12 ProbeSuccesses:11 FailoverAtMs:1797025975635 FailbackAtMs:1797025976135}
+--- PASS: TestConcurrentFaultObservationsConsistent (0.56s)
+=== RUN   TestControllerConcurrentSnapshotAndServe
+--- PASS: TestControllerConcurrentSnapshotAndServe (0.00s)
+=== RUN   TestServeNonNodeErrorDoesNotRetry
+--- PASS: TestServeNonNodeErrorDoesNotRetry (0.00s)
+=== RUN   TestDecisionLatencySampled
+    acceptance_test.go:347: Switch 采样 samples=50000 p50=18ns p99=31ns max=62977ns mean=20.7ns
+--- PASS: TestDecisionLatencySampled (0.00s)
+=== RUN   TestResidentMemoryUnder16MB
+    acceptance_test.go:374: 常驻内存 RSS=8.40MiB VmHWM=8.40MiB（上限 16MiB）
+--- PASS: TestResidentMemoryUnder16MB (0.56s)
+=== RUN   TestProcessMemoryReaderWorks
+--- PASS: TestProcessMemoryReaderWorks (0.00s)
+=== RUN   TestFailover
+--- PASS: TestFailover (0.00s)
+PASS
+ok  	gostore/internal/failover	1.122s

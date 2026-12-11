@@ -1,0 +1,51 @@
+{
+  "overall_pass": true,
+  "generatedAt": "2026-12-12T03:37:02+08:00",
+  "gates": {
+    "concurrent_results_consistent": {
+      "pass": true,
+      "gate": "16 worker×50 轮并发校验，观测编号向量全部一致；共享 Verifier 计数恒等",
+      "actual": "纯校验观测=800 次，不一致=0；共享 16×10：blocks=10400 corrupt=1280 上报事件=1280 countsExact=true"
+    },
+    "detection_100_percent": {
+      "pass": true,
+      "gate": "8 处损坏全部检出且编号一致（检出率 100%）",
+      "actual": "检出 8/8 = 100%，IDs=[7 12 18 26 33 41 52 64]"
+    },
+    "latency_per_block_p95_le_100us": {
+      "pass": true,
+      "gate": "单块 4KiB 校验 p95 ≤ 100 µs（0.1ms）",
+      "actual": "min=0.137 median=0.143 p95=0.187 p99=0.189 max=17.711 µs（3001 样本）"
+    },
+    "latency_scene_batch_median_le_100us": {
+      "pass": true,
+      "gate": "整场景 65 块（≈256KiB）批量校验 median ≤ 100 µs",
+      "actual": "median=7.829 p95=8.023 max=156.221 µs（1001 样本）"
+    },
+    "legacy_scene_fidelity_3_reported_5_wrong": {
+      "pass": true,
+      "gate": "旧行为模型恰好复现 3 处上报、5 处错误读出",
+      "actual": "旧上报=[7 12 18]（期望 [7 12 18]）；旧错误读出=[26 33 41 52 64]（期望 [26 33 41 52 64]）；正常交付=57"
+    },
+    "resident_memory_hwm_le_32mib": {
+      "pass": true,
+      "gate": "验收进程 VmHWM ≤ 32 MiB",
+      "actual": "VmRSS=7.41 MiB VmHWM=7.41 MiB HeapAlloc=0.88 MiB HeapInuse=1.40 MiB"
+    },
+    "stream_soak_consistent": {
+      "pass": true,
+      "gate": "帧流重复 500 轮（每轮 65 帧）损坏向量逐轮相同，堆增长 \u003c 8MiB",
+      "actual": "相同轮次=500/500，总帧=32500，载荷=125.0MiB，耗时=7.9ms，堆 1.178→0.862MiB（增长 -0.316）"
+    },
+    "zero_checksum_boundary_no_regression": {
+      "pass": true,
+      "gate": "Sum/Checksum==0 边界：合法零和块放行，零标签损坏必检出，骨架 Pair API 不退化",
+      "actual": "空块零和合法=true；非空零标签检出=true(CRC abc=0x352441c2)；Pair 零边界=true；场景零标签 5/5 检出；合法零块未误报=true"
+    },
+    "zero_wrong_content": {
+      "pass": true,
+      "gate": "任何损坏块都不返回内容；错误内容读数 = 0",
+      "actual": "错误内容=0（[]），明确报错=8（[7 12 18 26 33 41 52 64]），健康逐字节一致=57"
+    }
+  }
+}

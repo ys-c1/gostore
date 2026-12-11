@@ -1,0 +1,42 @@
+===== gostore/internal/verify 量化验收 =====
+时间: 2026-12-12T03:37:02+08:00  Go: go1.26.8  CPU: 13th Gen Intel(R) Core(TM) i7-13620H
+  [PASS] detection_100_percent
+         门槛: 8 处损坏全部检出且编号一致（检出率 100%）
+         实测: 检出 8/8 = 100%，IDs=[7 12 18 26 33 41 52 64]
+  [PASS] zero_wrong_content
+         门槛: 任何损坏块都不返回内容；错误内容读数 = 0
+         实测: 错误内容=0（[]），明确报错=8（[7 12 18 26 33 41 52 64]），健康逐字节一致=57
+  [PASS] legacy_scene_fidelity_3_reported_5_wrong
+         门槛: 旧行为模型恰好复现 3 处上报、5 处错误读出
+         实测: 旧上报=[7 12 18]（期望 [7 12 18]）；旧错误读出=[26 33 41 52 64]（期望 [26 33 41 52 64]）；正常交付=57
+  [PASS] zero_checksum_boundary_no_regression
+         门槛: Sum/Checksum==0 边界：合法零和块放行，零标签损坏必检出，骨架 Pair API 不退化
+         实测: 空块零和合法=true；非空零标签检出=true(CRC abc=0x352441c2)；Pair 零边界=true；场景零标签 5/5 检出；合法零块未误报=true
+  [PASS] latency_per_block_p95_le_100us
+         门槛: 单块 4KiB 校验 p95 ≤ 100 µs（0.1ms）
+         实测: min=0.137 median=0.143 p95=0.187 p99=0.189 max=17.711 µs（3001 样本）
+  [PASS] latency_scene_batch_median_le_100us
+         门槛: 整场景 65 块（≈256KiB）批量校验 median ≤ 100 µs
+         实测: median=7.829 p95=8.023 max=156.221 µs（1001 样本）
+  [PASS] concurrent_results_consistent
+         门槛: 16 worker×50 轮并发校验，观测编号向量全部一致；共享 Verifier 计数恒等
+         实测: 纯校验观测=800 次，不一致=0；共享 16×10：blocks=10400 corrupt=1280 上报事件=1280 countsExact=true
+  [PASS] stream_soak_consistent
+         门槛: 帧流重复 500 轮（每轮 65 帧）损坏向量逐轮相同，堆增长 < 8MiB
+         实测: 相同轮次=500/500，总帧=32500，载荷=125.0MiB，耗时=7.9ms，堆 1.178→0.862MiB（增长 -0.316）
+  [PASS] resident_memory_hwm_le_32mib
+         门槛: 验收进程 VmHWM ≤ 32 MiB
+         实测: VmRSS=7.41 MiB VmHWM=7.41 MiB HeapAlloc=0.88 MiB HeapInuse=1.40 MiB
+
+===== 门禁汇总：9 项，失败 0，overall_pass=true =====
+  [PASS] detection_100_percent
+  [PASS] zero_wrong_content
+  [PASS] zero_checksum_boundary_no_regression
+  [PASS] stream_soak_consistent
+  [PASS] legacy_scene_fidelity_3_reported_5_wrong
+  [PASS] latency_per_block_p95_le_100us
+  [PASS] latency_scene_batch_median_le_100us
+  [PASS] concurrent_results_consistent
+  [PASS] resident_memory_hwm_le_32mib
+报告已写入：reports/verify/accept.json
+摘要已写入：reports/verify/summary.json

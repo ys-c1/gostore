@@ -1,0 +1,7 @@
+# 本地构建产物
+/bin/
+*.test
+*.out
+
+# Go 覆盖率/临时文件
+coverage.txt

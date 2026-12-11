@@ -1,0 +1,9 @@
+goos: linux
+goarch: amd64
+pkg: gostore/internal/verify
+cpu: 13th Gen Intel(R) Core(TM) i7-13620H
+BenchmarkChecksum4K-16       	 2018560	       116.9 ns/op	35037.38 MB/s
+BenchmarkVerifyBlock4K-16    	 2046853	       116.6 ns/op	35115.70 MB/s
+BenchmarkVerifyScene64-16    	   29475	      8590 ns/op	30518.33 MB/s
+PASS
+ok  	gostore/internal/verify	1.061s

@@ -1,0 +1,227 @@
+{
+  "ok": true,
+  "generatedAt": "2026-12-12T03:37:02+08:00",
+  "goVersion": "go1.26.8",
+  "hostCpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+  "config": {
+    "heapGrowthGateMiB": 8,
+    "latencyGateUs": 100,
+    "memoryGateMiB": 32,
+    "rounds": 50,
+    "samples": 3001,
+    "sharedRounds": 10,
+    "sharedWorkers": 16,
+    "streamPasses": 500,
+    "workers": 16
+  },
+  "scene": {
+    "blockSize": 4096,
+    "blockCount": 64,
+    "totalBlocks": 65,
+    "corruptIds": [
+      7,
+      12,
+      18,
+      26,
+      33,
+      41,
+      52,
+      64
+    ],
+    "legacyReportedIds": [
+      7,
+      12,
+      18
+    ],
+    "legacyZeroTagIds": [
+      26,
+      33,
+      41,
+      52,
+      64
+    ],
+    "zeroBoundaryBlockId": 1001
+  },
+  "detection": {
+    "detectedIds": [
+      7,
+      12,
+      18,
+      26,
+      33,
+      41,
+      52,
+      64
+    ],
+    "expectedIds": [
+      7,
+      12,
+      18,
+      26,
+      33,
+      41,
+      52,
+      64
+    ],
+    "detected": 8,
+    "expected": 8,
+    "detectionRatePercent": 100,
+    "exactMatch": true
+  },
+  "readPath": {
+    "wrongContent": 0,
+    "explicitErrors": 8,
+    "healthyExact": 57,
+    "wrongIds": null,
+    "erroredIds": [
+      7,
+      12,
+      18,
+      26,
+      33,
+      41,
+      52,
+      64
+    ]
+  },
+  "legacyBaseline": {
+    "reportedIds": [
+      7,
+      12,
+      18
+    ],
+    "wrongReadIds": [
+      26,
+      33,
+      41,
+      52,
+      64
+    ],
+    "deliveredOk": 57,
+    "matchesIncident3Reported": true,
+    "matchesIncident5WrongRead": true
+  },
+  "zeroChecksumBoundary": {
+    "pass": true,
+    "emptyZeroChecksumValid": true,
+    "nonEmptyZeroTagDetected": true,
+    "pairApiZeroBoundary": true,
+    "sceneZeroTagCorruptionsDetected": 5,
+    "sceneZeroTagCorruptionsTotal": 5,
+    "legitimateZeroBlockNotFlagged": true,
+    "detail": "空块零和合法=true；非空零标签检出=true(CRC abc=0x352441c2)；Pair 零边界=true；场景零标签 5/5 检出；合法零块未误报=true"
+  },
+  "timing": {
+    "gateUs": 100,
+    "perBlock4K": {
+      "samples": 3001,
+      "minUs": 0.137,
+      "medianUs": 0.143,
+      "p95Us": 0.187,
+      "p99Us": 0.189,
+      "maxUs": 17.711,
+      "meanUs": 0.158
+    },
+    "sceneBatch65Blocks": {
+      "samples": 1001,
+      "minUs": 7.735,
+      "medianUs": 7.829,
+      "p95Us": 8.023,
+      "p99Us": 15.075,
+      "maxUs": 156.221,
+      "meanUs": 8.454
+    },
+    "perBlockP95GatePass": true,
+    "batchMedianGatePass": true,
+    "timingGuardSink": 3888395085
+  },
+  "concurrency": {
+    "workers": 16,
+    "roundsPerWorker": 50,
+    "observations": 800,
+    "canonicalIds": [
+      7,
+      12,
+      18,
+      26,
+      33,
+      41,
+      52,
+      64
+    ],
+    "vectorMismatches": 0,
+    "vectorsIdentical": true,
+    "sharedVerifierWorkers": 16,
+    "sharedRoundsPerWorker": 10,
+    "sharedBlocks": 10400,
+    "sharedCorrupt": 1280,
+    "reporterEvents": 1280,
+    "countsExact": true
+  },
+  "streamSoak": {
+    "pass": true,
+    "passes": 500,
+    "framesTotal": 32500,
+    "bytesProcessed": 131072000,
+    "identicalPasses": 500,
+    "elapsedMs": 7.878,
+    "heapBeforeMiB": 1.1778182983398438,
+    "heapAfterMiB": 0.8618621826171875,
+    "heapGrowthMiB": -0.31595611572265625
+  },
+  "memory": {
+    "gateMiB": 32,
+    "vmRssMiB": 7.40625,
+    "vmHwmMiB": 7.40625,
+    "heapAllocMiB": 0.876983642578125,
+    "heapInuseMiB": 1.3984375,
+    "pass": true
+  },
+  "gates": {
+    "concurrent_results_consistent": {
+      "pass": true,
+      "gate": "16 worker×50 轮并发校验，观测编号向量全部一致；共享 Verifier 计数恒等",
+      "actual": "纯校验观测=800 次，不一致=0；共享 16×10：blocks=10400 corrupt=1280 上报事件=1280 countsExact=true"
+    },
+    "detection_100_percent": {
+      "pass": true,
+      "gate": "8 处损坏全部检出且编号一致（检出率 100%）",
+      "actual": "检出 8/8 = 100%，IDs=[7 12 18 26 33 41 52 64]"
+    },
+    "latency_per_block_p95_le_100us": {
+      "pass": true,
+      "gate": "单块 4KiB 校验 p95 ≤ 100 µs（0.1ms）",
+      "actual": "min=0.137 median=0.143 p95=0.187 p99=0.189 max=17.711 µs（3001 样本）"
+    },
+    "latency_scene_batch_median_le_100us": {
+      "pass": true,
+      "gate": "整场景 65 块（≈256KiB）批量校验 median ≤ 100 µs",
+      "actual": "median=7.829 p95=8.023 max=156.221 µs（1001 样本）"
+    },
+    "legacy_scene_fidelity_3_reported_5_wrong": {
+      "pass": true,
+      "gate": "旧行为模型恰好复现 3 处上报、5 处错误读出",
+      "actual": "旧上报=[7 12 18]（期望 [7 12 18]）；旧错误读出=[26 33 41 52 64]（期望 [26 33 41 52 64]）；正常交付=57"
+    },
+    "resident_memory_hwm_le_32mib": {
+      "pass": true,
+      "gate": "验收进程 VmHWM ≤ 32 MiB",
+      "actual": "VmRSS=7.41 MiB VmHWM=7.41 MiB HeapAlloc=0.88 MiB HeapInuse=1.40 MiB"
+    },
+    "stream_soak_consistent": {
+      "pass": true,
+      "gate": "帧流重复 500 轮（每轮 65 帧）损坏向量逐轮相同，堆增长 \u003c 8MiB",
+      "actual": "相同轮次=500/500，总帧=32500，载荷=125.0MiB，耗时=7.9ms，堆 1.178→0.862MiB（增长 -0.316）"
+    },
+    "zero_checksum_boundary_no_regression": {
+      "pass": true,
+      "gate": "Sum/Checksum==0 边界：合法零和块放行，零标签损坏必检出，骨架 Pair API 不退化",
+      "actual": "空块零和合法=true；非空零标签检出=true(CRC abc=0x352441c2)；Pair 零边界=true；场景零标签 5/5 检出；合法零块未误报=true"
+    },
+    "zero_wrong_content": {
+      "pass": true,
+      "gate": "任何损坏块都不返回内容；错误内容读数 = 0",
+      "actual": "错误内容=0（[]），明确报错=8（[7 12 18 26 33 41 52 64]），健康逐字节一致=57"
+    }
+  }
+}

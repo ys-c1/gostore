@@ -1,0 +1,8 @@
+goos: linux
+goarch: amd64
+pkg: gostore/internal/member
+cpu: 13th Gen Intel(R) Core(TM) i7-13620H
+BenchmarkCountJoint-16    	 9931092	       118.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCountJoint-16    	11022819	       110.8 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	gostore/internal/member	2.638s

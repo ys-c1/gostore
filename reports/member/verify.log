@@ -1,0 +1,35 @@
+================ 3→5 联合共识切流验收报告 ================
+作业 UID：reczz28kB04xPyBa　生成时间：2026-12-12T06:24:00+08:00　Go：go1.26.8　CPU：13th Gen Intel(R) Core(TM) i7-13620H(linux/amd64) CPU核=16
+口径：联合新旧两套多数派都满足；丢失=0；变更≤2s；常驻≤16MiB；并发票数一致；成员数不变边界不退化
+----------------------------------------------------------
+[PASS] joint_consensus_both_quorums
+       门禁：联合共识必须新旧两套多数派同时满足；题面 {1,4,5} 票型旧 1/3、新 3/5 必须拒绝切流；n=1..9 关键位置矩阵全部正确
+       实测：题面票型：旧 1/2 满足=false，新 3/3 满足=true，JointMet=false；旧闸门误切=true；矩阵用例=405 失败=0
+[PASS] legacy_incident_reproduced
+       门禁：修复前“只算新集合多数派”在同一时间线必须复现 300 条写入丢失（对照基线）
+       实测：旧闸门凭新集合 3/3 提前切流（旧集合仅 1/2 确认）；损毁 {2,3} 后存活 {1,4,5} 对账 missing=300 lost=300
+[PASS] fixed_joint_zero_loss
+       门禁：联合共识两阶段回放：两套多数派满足前不切流；故障后 3 个存活副本逐条对账，300/300 恢复，丢失=0、错配=0
+       实测：早期票型联合闸门拒绝切流（旧 1/2）；慢节点补票后两套满足（旧 3/2、新 5/3），变更耗时 40.4ms（门限 2000ms）；追平 900 份副本帧；损毁 {2,3} 后 {1,4,5} 恢复 300/300 missing=0 mismatch=0 lost=0；各存活副本帧数=map[1:300 4:300 5:300]
+[PASS] change_within_2s
+       门禁：从发起变更到 C_New 提交完成的端到端耗时 ≤ 2000ms（含脚本化慢旧节点补票等待）
+       实测：变更耗时=40.372ms（门限 2000ms，余量 50x）；其中联合提交/切流点=40.254ms；脚本慢票延迟=40.0ms
+[PASS] concurrent_vote_counts_consistent
+       门禁：并发变更下观测到的票数一致：并发投票快照零违例、终态=串行复算；128 个并发变更各自两阶段走完且票数逐字段一致（-race 见 go-test-race 日志）
+       实测：投票演练：16 worker×25 轮=2000 次投票，8 观测者×2000=16000 次快照，违例=0，终态 旧3/2 新5/3 JointMet=true 串行一致=true；变更演练：16 worker×8=128 个并发变更，观测=16000 违例=0，完成=true 票数一致=true 不符=0
+[PASS] same_size_boundary
+       门禁：成员数不变边界不退化：k=1..9 等基数空转/完全替换/部分交集与 n=1 全部符合两套多数派；骨架 Quorum/JointQuorum/Safe 语义不变
+       实测：等基数边界组合=9 规模×3 形态 + 题面 3→3 部分交集 + 骨架回归；失败=0 []
+[PASS] decision_latency
+       门禁：联合计票单次 p99 ≤ 1,000,000ns（1ms，实际为数十纳秒量级；变更 2s 硬门见 change_within_2s）
+       实测：样本=20000 p50=134ns p99=228ns max=12952ns（原始调度尾噪）
+[PASS] resident_memory_16mib
+       门禁：精简验收驱动（go build -trimpath -ldflags="-s -w"）完整 workload 后 /proc/self/status VmHWM ≤ 16 MiB
+       实测：VmRSS=6.39 MiB VmHWM=6.39 MiB（上限 16 MiB，余量 9.6 MiB）
+----------------------------------------------------------
+PASS=8 FAIL=0 overall_pass=true
+
+完整报告：reports/member/accept.json
+门禁摘要：reports/member/summary.json
+
+验收结论：全部通过（ACCEPTANCE PASS）

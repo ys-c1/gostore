@@ -1,0 +1,3 @@
+ok  	gostore/internal/member	1.037s
+ok  	gostore/internal/jointcluster	1.180s
+ok  	gostore/internal/membercheck	1.031s

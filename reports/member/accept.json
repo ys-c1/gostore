@@ -1,0 +1,132 @@
+{
+  "title": "3→5 扩节点联合共识切流修复验收报告（300 写事故回放：两套多数派 + 零丢失 + ≤2s + ≤16MiB）",
+  "uid": "reczz28kB04xPyBa",
+  "generatedAt": "2026-12-12T06:24:00.644816165+08:00",
+  "goVersion": "go1.26.8",
+  "host": {
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+    "cpus": "16",
+    "goarch": "amd64",
+    "goos": "linux"
+  },
+  "config": {
+    "writes": 300,
+    "slowAckDelay": 40000000,
+    "deadline": 2000000000,
+    "memLimitBytes": 16777216,
+    "checkMemory": true,
+    "latencySamples": 20000,
+    "voteDrillWorkers": 16,
+    "voteDrillRounds": 25,
+    "voteDrillObservers": 8,
+    "voteSamples": 2000,
+    "changeDrillWorkers": 16,
+    "changeCyclesPerWorker": 8,
+    "changeObservers": 8,
+    "changeSamples": 2000
+  },
+  "overall_pass": true,
+  "gateOrder": [
+    "joint_consensus_both_quorums",
+    "legacy_incident_reproduced",
+    "fixed_joint_zero_loss",
+    "change_within_2s",
+    "concurrent_vote_counts_consistent",
+    "same_size_boundary",
+    "decision_latency",
+    "resident_memory_16mib"
+  ],
+  "gates": {
+    "change_within_2s": {
+      "pass": true,
+      "gate": "从发起变更到 C_New 提交完成的端到端耗时 ≤ 2000ms（含脚本化慢旧节点补票等待）",
+      "actual": "变更耗时=40.372ms（门限 2000ms，余量 50x）；其中联合提交/切流点=40.254ms；脚本慢票延迟=40.0ms",
+      "metrics": {
+        "changeElapsedMs": 40.372422,
+        "cutElapsedMs": 40.254109,
+        "deadlineMs": 2000
+      }
+    },
+    "concurrent_vote_counts_consistent": {
+      "pass": true,
+      "gate": "并发变更下观测到的票数一致：并发投票快照零违例、终态=串行复算；128 个并发变更各自两阶段走完且票数逐字段一致（-race 见 go-test-race 日志）",
+      "actual": "投票演练：16 worker×25 轮=2000 次投票，8 观测者×2000=16000 次快照，违例=0，终态 旧3/2 新5/3 JointMet=true 串行一致=true；变更演练：16 worker×8=128 个并发变更，观测=16000 违例=0，完成=true 票数一致=true 不符=0",
+      "metrics": {
+        "changeCount": 128,
+        "changeObservations": 16000,
+        "changeViolations": 0,
+        "tallyMismatches": 0,
+        "voteObservations": 16000,
+        "voteViolations": 0
+      }
+    },
+    "decision_latency": {
+      "pass": true,
+      "gate": "联合计票单次 p99 ≤ 1,000,000ns（1ms，实际为数十纳秒量级；变更 2s 硬门见 change_within_2s）",
+      "actual": "样本=20000 p50=134ns p99=228ns max=12952ns（原始调度尾噪）",
+      "metrics": {
+        "maxNs": 12952,
+        "p50Ns": 134,
+        "p99Ns": 228,
+        "samples": 20000
+      }
+    },
+    "fixed_joint_zero_loss": {
+      "pass": true,
+      "gate": "联合共识两阶段回放：两套多数派满足前不切流；故障后 3 个存活副本逐条对账，300/300 恢复，丢失=0、错配=0",
+      "actual": "早期票型联合闸门拒绝切流（旧 1/2）；慢节点补票后两套满足（旧 3/2、新 5/3），变更耗时 40.4ms（门限 2000ms）；追平 900 份副本帧；损毁 {2,3} 后 {1,4,5} 恢复 300/300 missing=0 mismatch=0 lost=0；各存活副本帧数=map[1:300 4:300 5:300]",
+      "metrics": {
+        "catchUpFrames": 900,
+        "jointCommitted": true,
+        "lost": 0,
+        "mismatch": 0,
+        "missing": 0,
+        "newCommitted": true,
+        "recoveredUnion": 300
+      }
+    },
+    "joint_consensus_both_quorums": {
+      "pass": true,
+      "gate": "联合共识必须新旧两套多数派同时满足；题面 {1,4,5} 票型旧 1/3、新 3/5 必须拒绝切流；n=1..9 关键位置矩阵全部正确",
+      "actual": "题面票型：旧 1/2 满足=false，新 3/3 满足=true，JointMet=false；旧闸门误切=true；矩阵用例=405 失败=0",
+      "metrics": {
+        "failures": 0,
+        "matrixCases": 405
+      }
+    },
+    "legacy_incident_reproduced": {
+      "pass": true,
+      "gate": "修复前“只算新集合多数派”在同一时间线必须复现 300 条写入丢失（对照基线）",
+      "actual": "旧闸门凭新集合 3/3 提前切流（旧集合仅 1/2 确认）；损毁 {2,3} 后存活 {1,4,5} 对账 missing=300 lost=300",
+      "metrics": {
+        "legacyCutEarly": true,
+        "lost": 300,
+        "missing": 300,
+        "newNeed": 3,
+        "newYes": 3,
+        "oldNeed": 2,
+        "oldYes": 1
+      }
+    },
+    "resident_memory_16mib": {
+      "pass": true,
+      "gate": "精简验收驱动（go build -trimpath -ldflags=\"-s -w\"）完整 workload 后 /proc/self/status VmHWM ≤ 16 MiB",
+      "actual": "VmRSS=6.39 MiB VmHWM=6.39 MiB（上限 16 MiB，余量 9.6 MiB）",
+      "metrics": {
+        "enforced": true,
+        "limitMiB": 16,
+        "vmHwmMiB": 6.39453125,
+        "vmRssMiB": 6.39453125
+      }
+    },
+    "same_size_boundary": {
+      "pass": true,
+      "gate": "成员数不变边界不退化：k=1..9 等基数空转/完全替换/部分交集与 n=1 全部符合两套多数派；骨架 Quorum/JointQuorum/Safe 语义不变",
+      "actual": "等基数边界组合=9 规模×3 形态 + 题面 3→3 部分交集 + 骨架回归；失败=0 []",
+      "metrics": {
+        "equalSizeScales": 9,
+        "failures": 0
+      }
+    }
+  }
+}

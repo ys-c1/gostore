@@ -1,0 +1,90 @@
+{
+  "generatedAt": "2026-12-12T06:13:12.508309466+08:00",
+  "pass": true,
+  "gates": [
+    {
+      "name": "达到上限即分裂：Keys==Limit 边界触发且等号不退化",
+      "pass": true,
+      "detail": "写到 99 键（=Limit-1）时片数=1；第 100 键触发 split=true，分裂后片数=2；纯判定 ShouldSplit(99/100)=false（应 false）、ShouldSplit(100/100)=true（应 true）；读回 100/100",
+      "value": 2,
+      "limit": 2
+    },
+    {
+      "name": "并发写入写失败为 0（16 写者 × 250 = 4000 键）",
+      "pass": true,
+      "detail": "写失败=0（首错=\"\"），逐键读回=4000/4000，风暴耗时=2.31ms"
+    },
+    {
+      "name": "并发观测分片大小一致：采样分区完整且无片越限",
+      "pass": true,
+      "detail": "采样 16 次，一致性违规=0，收尾 Validate=true，TotalKeys=4000"
+    },
+    {
+      "name": "分裂窗口 300 键路由到分片：写失败为 0",
+      "pass": true,
+      "detail": "屏障并发 300 键（Limit=16，期间多次分裂）：写失败=0，读回=300/300，采样=14 违规=0，Validate=true"
+    },
+    {
+      "name": "分裂耗时 ≤ 200ms（对每一次分裂取最大值，而非只看 p99）",
+      "pass": true,
+      "detail": "分裂次数=107，max=1.002ms，p99=0.189ms，mean=0.034ms；5000 键探针单次分裂=1.002ms；预算=200ms",
+      "value": 1.001906,
+      "limit": 200
+    },
+    {
+      "name": "路由分区不变量：区间首尾相接、表与分片一致、键总数守恒",
+      "pass": true,
+      "detail": "四个管理器 Validate 全部通过；键总数守恒 boundary=100 storm=4000 window=300 probe=5000"
+    },
+    {
+      "name": "旧缺陷对照可复现：2*Limit 滞后阈值 + 窗口内 300 键写旧片全失败",
+      "pass": true,
+      "detail": "旧判定 ShouldSplit(100,100)=false（应为 false：等于上限不分），ShouldSplit(200,100)=true（应为 true）；分裂窗口内 300 次写入全部返回旧片冻结错误；该对照证明验收能检出题面缺陷，产品 Manager 同负载失败=0",
+      "value": 300,
+      "limit": 300
+    },
+    {
+      "name": "常驻内存 ≤ 32 MiB（VmRSS 与峰值 VmHWM 同时约束）",
+      "pass": true,
+      "detail": "VmRSS=6.72 MiB, VmHWM=7.49 MiB（预算 32 MiB；RSS≤预算=true, HWM≤预算=true）",
+      "value": 6.71875,
+      "limit": 32
+    }
+  ],
+  "limit": 100,
+  "boundaryKeysBeforeLimit": 99,
+  "boundaryShardsAtLimit": 2,
+  "boundaryDecisionAtEquality": true,
+  "boundaryDecisionBelow": false,
+  "boundaryVerifiedKeys": 100,
+  "stormWriters": 16,
+  "stormKeysPerWriter": 250,
+  "stormTotalKeys": 4000,
+  "stormWriteFailures": 0,
+  "stormSamples": 16,
+  "stormConsistencyViolations": 0,
+  "stormVerifiedKeys": 4000,
+  "stormWallNs": 2309305,
+  "windowLimit": 16,
+  "windowKeys": 300,
+  "windowWriteFailures": 0,
+  "windowSamples": 14,
+  "windowConsistencyViolations": 0,
+  "windowVerifiedKeys": 300,
+  "splitCount": 107,
+  "maxSplitNs": 1001906,
+  "meanSplitNs": 33921,
+  "p99SplitNs": 189219,
+  "probeKeys": 5000,
+  "probeSplitNs": 1001906,
+  "latencyOK": true,
+  "consistencyOK": true,
+  "legacyDecisionAtLimit": false,
+  "legacyDecisionAtDouble": true,
+  "legacyWindowWrites": 300,
+  "legacyFailures": 300,
+  "legacyCanaryOK": true,
+  "memoryReadOK": true,
+  "memoryRssBytes": 7045120,
+  "memoryHwmBytes": 7852032
+}

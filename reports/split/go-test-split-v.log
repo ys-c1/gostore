@@ -1,0 +1,40 @@
+=== RUN   TestShouldSplitBoundaryAtLimit
+=== RUN   TestShouldSplitBoundaryAtLimit/空片
+=== RUN   TestShouldSplitBoundaryAtLimit/上限下一个
+=== RUN   TestShouldSplitBoundaryAtLimit/恰好等于上限（边界必须分裂）
+=== RUN   TestShouldSplitBoundaryAtLimit/超过上限一个
+=== RUN   TestShouldSplitBoundaryAtLimit/旧的两倍阈值点
+=== RUN   TestShouldSplitBoundaryAtLimit/上限为零非法
+=== RUN   TestShouldSplitBoundaryAtLimit/上限为负非法
+--- PASS: TestShouldSplitBoundaryAtLimit (0.00s)
+    --- PASS: TestShouldSplitBoundaryAtLimit/空片 (0.00s)
+    --- PASS: TestShouldSplitBoundaryAtLimit/上限下一个 (0.00s)
+    --- PASS: TestShouldSplitBoundaryAtLimit/恰好等于上限（边界必须分裂） (0.00s)
+    --- PASS: TestShouldSplitBoundaryAtLimit/超过上限一个 (0.00s)
+    --- PASS: TestShouldSplitBoundaryAtLimit/旧的两倍阈值点 (0.00s)
+    --- PASS: TestShouldSplitBoundaryAtLimit/上限为零非法 (0.00s)
+    --- PASS: TestShouldSplitBoundaryAtLimit/上限为负非法 (0.00s)
+=== RUN   TestSplitPointKeepsTotal
+--- PASS: TestSplitPointKeepsTotal (0.00s)
+=== RUN   TestManagerRejectsBadConfigAndEmptyKey
+--- PASS: TestManagerRejectsBadConfigAndEmptyKey (0.00s)
+=== RUN   TestManagerSplitExactlyAtLimit
+--- PASS: TestManagerSplitExactlyAtLimit (0.00s)
+=== RUN   TestConcurrentWritesConsistentSizes
+    acceptance_test.go:199: 风暴完成：键=6400 分裂=387 采样=20 最大分裂=2.429626ms p99 预算内
+--- PASS: TestConcurrentWritesConsistentSizes (0.02s)
+=== RUN   TestManualSplitConcurrentWrites
+--- PASS: TestManualSplitConcurrentWrites (0.00s)
+=== RUN   TestAcceptanceReport
+    acceptance_test.go:282: 门禁[PASS] 达到上限即分裂：Keys==Limit 边界触发且等号不退化 :: 写到 99 键（=Limit-1）时片数=1；第 100 键触发 split=true，分裂后片数=2；纯判定 ShouldSplit(99/100)=false（应 false）、ShouldSplit(100/100)=true（应 true）；读回 100/100
+    acceptance_test.go:282: 门禁[PASS] 并发写入写失败为 0（16 写者 × 250 = 4000 键） :: 写失败=0（首错=""），逐键读回=4000/4000，风暴耗时=1.83ms
+    acceptance_test.go:282: 门禁[PASS] 并发观测分片大小一致：采样分区完整且无片越限 :: 采样 14 次，一致性违规=0，收尾 Validate=true，TotalKeys=4000
+    acceptance_test.go:282: 门禁[PASS] 分裂窗口 300 键路由到分片：写失败为 0 :: 屏障并发 300 键（Limit=16，期间多次分裂）：写失败=0，读回=300/300，采样=8 违规=0，Validate=true
+    acceptance_test.go:282: 门禁[PASS] 分裂耗时 ≤ 200ms（对每一次分裂取最大值，而非只看 p99） :: 分裂次数=104，max=0.930ms，p99=0.165ms，mean=0.028ms；5000 键探针单次分裂=0.930ms；预算=200ms
+    acceptance_test.go:282: 门禁[PASS] 路由分区不变量：区间首尾相接、表与分片一致、键总数守恒 :: 四个管理器 Validate 全部通过；键总数守恒 boundary=100 storm=4000 window=300 probe=5000
+    acceptance_test.go:282: 门禁[PASS] 旧缺陷对照可复现：2*Limit 滞后阈值 + 窗口内 300 键写旧片全失败 :: 旧判定 ShouldSplit(100,100)=false（应为 false：等于上限不分），ShouldSplit(200,100)=true（应为 true）；分裂窗口内 300 次写入全部返回旧片冻结错误；该对照证明验收能检出题面缺陷，产品 Manager 同负载失败=0
+--- PASS: TestAcceptanceReport (0.01s)
+=== RUN   TestSplit
+--- PASS: TestSplit (0.00s)
+PASS
+ok  	gostore/internal/split	0.026s
